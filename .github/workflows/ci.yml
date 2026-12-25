@@ -13,6 +13,7 @@ env:
   PYTHONDONTWRITEBYTECODE: "1"
   PYTHONUTF8: "1"
   PYTHONIOENCODING: "utf-8"
+  PYTHONPATH: "."
 
 jobs:
   gear-certification:
@@ -42,7 +43,9 @@ jobs:
       - name: Bytecode compilation & DEF-02 protected kernel SHA-256 verification
         shell: python
         run: |
-          import os, py_compile, tempfile
+          import os, py_compile, sys, tempfile
+          if os.getcwd() not in sys.path:
+              sys.path.insert(0, os.getcwd())
           from Bud_Genius_Engine import verify_kernel_integrity
 
           excluded = {
@@ -65,17 +68,16 @@ jobs:
 
       - name: Spec-vs-code drift governance & zero-leak public export dry-run
         env:
-          BUD_APPDATA_DIR: ${{ runner.temp }}/budgenius_appdata
-          BUD_GDRIVE_PARTITION_DIR: ${{ runner.temp }}/budgenius_gdrive_500gib
+          BUD_APPDATA_DIR: ${{ runner.temp }}/BudGenius
+          BUD_GDRIVE_PARTITION_DIR: ${{ runner.temp }}/Bud_Genius_500GB_Partition
         run: |
           python -B scripts/run_drift_report.py --stdout
           python -B scripts/export_public_repo.py --dry-run
 
       - name: Run all 7 verification suites (-W error::ResourceWarning)
         env:
-          BUD_APPDATA_DIR: ${{ runner.temp }}/budgenius_appdata
-          BUD_GDRIVE_PARTITION_DIR: ${{ runner.temp }}/budgenius_gdrive_500gib
-          BUD_TIER0_LOCAL_BACKGROUND: "0"
+          BUD_APPDATA_DIR: ${{ runner.temp }}/BudGenius
+          BUD_GDRIVE_PARTITION_DIR: ${{ runner.temp }}/Bud_Genius_500GB_Partition
         run: |
           python -B -W error::ResourceWarning test_gear_eval_suite.py
           python -B -W error::ResourceWarning test_bud_genius_100_final_polish.py

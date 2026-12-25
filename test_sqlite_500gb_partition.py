@@ -143,7 +143,7 @@ def run_all_verifications() -> dict:
     # 2. Local SQLite Placement, PRAGMAs & One-Time JSON Migration Check
     # ------------------------------------------------------------------
     live_db = resolve_local_sqlite_db_path()
-    assert live_db.lower().endswith(r"\budgenius\data\bud_genius_state.db"), f"Unexpected DB path: {live_db}"
+    assert live_db.replace("\\", "/").lower().endswith("/budgenius/data/bud_genius_state.db"), f"Unexpected DB path: {live_db}"
     assert not is_google_drive_synced_path(live_db), f"DB path is inside Google Drive: {live_db}"
     SQLITE_STATE_STORE.ensure_initialized()
 

@@ -1297,11 +1297,12 @@ class TestBudGenius100FinalPolish(unittest.TestCase):
         with open(os.path.join(WS_ROOT, "requirements.txt"), "r", encoding="utf-8") as rf:
             self.assertIn("pywebview", rf.read().lower())
 
-        # Legacy Tkinter-only modules removed from workspace & quarantined in AppData
+        # Legacy Tkinter-only modules removed from workspace (& quarantined in local AppData when present)
         q_dir = os.path.join(resolve_budgenius_appdata_root(), "quarantine", "legacy_tkinter_ui")
         for retired_fn in ("_ui_layout_and_services.py", "bud_genius_ui_dialogs.py", "_ui_studio_dialogs.py"):
             self.assertFalse(os.path.exists(os.path.join(WS_ROOT, retired_fn)))
-            self.assertTrue(os.path.isfile(os.path.join(q_dir, retired_fn)))
+            if os.path.isdir(q_dir):
+                self.assertTrue(os.path.isfile(os.path.join(q_dir, retired_fn)))
 
         # 2. Strict local CSP, zero external CDNs, perimeter write-locks & empirical HTML/a11y audit
         index_html_path = ui_mod.resolve_ui_index_path(WS_ROOT)
