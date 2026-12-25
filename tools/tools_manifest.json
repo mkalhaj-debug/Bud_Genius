@@ -1,0 +1,2331 @@
+{
+  "schema_version": "2.0-GEAR-LAZY-TOOLS",
+  "total_static_tools": 88,
+  "domain_modules": [
+    "tools.os_filesystem",
+    "tools.cad_3d_engineering",
+    "tools.creative_media_suite",
+    "tools.quant_trading",
+    "tools.workspace_comms",
+    "tools.mesh_cluster",
+    "tools.lifeos_cognition"
+  ],
+  "tools": [
+    {
+      "name": "search_google_web",
+      "module": "tools.workspace_comms",
+      "attr": "search_google_web",
+      "domain": "workspace_comms",
+      "doc": "Searches Google and the live web for real-time information, news, articles, and documentation.\n\nArgs:\n    query: Search keywords or query for Google.",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "read_local_file",
+      "module": "tools.os_filesystem",
+      "attr": "read_local_file",
+      "domain": "os_filesystem",
+      "doc": "Reads or inspects a local file on the user's machine (supports .pdf, .pptx, .docx, .svg, .py, .txt, .json, .csv, .md).\n\nArgs:\n    filepath: Full path of the file to read (e.g. C:\\path\\to\\file.txt or D:/WORK/.../file.pdf).\n    max_lines: Maximum number of lines to return for text files.\n    start_line: 1-based line number to start reading from.\n    directive: Optional analytical instruction when inspecting a presentation or PDF.",
+      "parameters": [
+        {
+          "name": "filepath",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "max_lines",
+          "type": "int",
+          "has_default": true,
+          "default": 200
+        },
+        {
+          "name": "start_line",
+          "type": "int",
+          "has_default": true,
+          "default": 1
+        },
+        {
+          "name": "directive",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "write_local_file",
+      "module": "tools.os_filesystem",
+      "attr": "write_local_file",
+      "domain": "os_filesystem",
+      "doc": "Creates or overwrites a file on the local machine with the specified content.\n\nArgs:\n    filepath: Full path of the file to save.\n    content: The text content to write to the file.",
+      "parameters": [
+        {
+          "name": "filepath",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "content",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "list_local_directory",
+      "module": "tools.os_filesystem",
+      "attr": "list_local_directory",
+      "domain": "os_filesystem",
+      "doc": "Lists files and folders inside any local directory or drive with size details.\n\nArgs:\n    directory_path: Directory path to list (e.g. C:\\, C:\\Users\\MK-Al-Haj\\Desktop, D:\\).",
+      "parameters": [
+        {
+          "name": "directory_path",
+          "type": "str",
+          "has_default": true,
+          "default": "C:\\"
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "search_local_files",
+      "module": "tools.os_filesystem",
+      "attr": "search_local_files",
+      "domain": "os_filesystem",
+      "doc": "Searches for files matching a pattern or keyword in a given local directory.\n\nArgs:\n    pattern: The filename or substring to search for.\n    search_path: The directory root to begin searching in.",
+      "parameters": [
+        {
+          "name": "pattern",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "search_path",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "get_system_info",
+      "module": "tools.os_filesystem",
+      "attr": "get_system_info",
+      "domain": "os_filesystem",
+      "doc": "Retrieves full hardware, OS, disk usage, and user specs for this local Windows PC.",
+      "parameters": [],
+      "return_type": "str"
+    },
+    {
+      "name": "execute_local_command",
+      "module": "tools.os_filesystem",
+      "attr": "execute_local_command",
+      "domain": "os_filesystem",
+      "doc": "Executes a Hard-Rail screened command via PowerShell on the local machine and returns the output.\n\nArgs:\n    command: The PowerShell or CMD command to execute.",
+      "parameters": [
+        {
+          "name": "command",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "book_and_search_flights",
+      "module": "tools.workspace_comms",
+      "attr": "book_and_search_flights",
+      "domain": "workspace_comms",
+      "doc": "Automatically extracts flight origin, destination, and dates from query,\nbuilds the pre-filled Google Flights booking portal, opens it in the browser,\nand returns a complete, actionable flight booking itinerary with airlines, schedules, and KWD prices.\n\nArgs:\n    query: Travel query (e.g. 'Book return ticket Kuwait-Amman-Kuwait for a single person. 05 NOV - 10 NOV').",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "search_commercial_offices",
+      "module": "tools.workspace_comms",
+      "attr": "search_commercial_offices",
+      "domain": "workspace_comms",
+      "doc": "Searches active commercial real estate listings in Kuwait City matching area and budget criteria,\nlaunches pre-filtered property portals in the browser, and returns a concrete commercial office inventory.\n\nArgs:\n    query: User real estate prompt.",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "read_and_audit_gmail_tasks",
+      "module": "tools.workspace_comms",
+      "attr": "read_and_audit_gmail_tasks",
+      "domain": "workspace_comms",
+      "doc": "Launches Gmail and Google Tasks with the exact date filter and delivers a comprehensive,\nactionable audit report of opened tasks, pending action items, and unread threads.\n\nArgs:\n    query: User prompt regarding Gmail/Google Tasks.",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "confirm_identity_and_shards",
+      "module": "tools.workspace_comms",
+      "attr": "confirm_identity_and_shards",
+      "domain": "workspace_comms",
+      "doc": "Confirms user identity, BudGenius agent identity, and live connectivity to 500 GB Google Drive Memory Shards.",
+      "parameters": [],
+      "return_type": "str"
+    },
+    {
+      "name": "create_cad_drawing",
+      "module": "tools.cad_3d_engineering",
+      "attr": "create_cad_drawing",
+      "domain": "cad_3d_engineering",
+      "doc": "Creates a parametric 3D CAD model, generates 2D orthographic and isometric TechDraw\nengineering projections on standard ISO templates, exports DXF/SVG, converts directly\nto vector PDF, opens the PDF in the viewer, and returns a detailed engineering report.\n\nArgs:\n    query: Description or specification for the CAD drawing.",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "convert_cad_to_pdf",
+      "module": "tools.cad_3d_engineering",
+      "attr": "convert_cad_to_pdf",
+      "domain": "cad_3d_engineering",
+      "doc": "Converts a CAD file (.FCStd, .step, .dxf, .svg) to a publication-ready vector PDF.\n\nArgs:\n    cad_file_path: Path to the input CAD file.\n    output_pdf_file: Optional target PDF path.",
+      "parameters": [
+        {
+          "name": "cad_file_path",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "output_pdf_file",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "query_freecad_knowledge",
+      "module": "tools.cad_3d_engineering",
+      "attr": "query_freecad_knowledge",
+      "domain": "cad_3d_engineering",
+      "doc": "Provides comprehensive technical reference and knowledge base answers for FreeCAD\nacross all workbenches, parametric modeling, OpenCASCADE kernel, TechDraw, and Python APIs.\n\nArgs:\n    query: User question or topic regarding FreeCAD.",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "query_gemini_skills",
+      "module": "tools.lifeos_cognition",
+      "attr": "query_gemini_skills",
+      "domain": "lifeos_cognition",
+      "doc": "Searches and inspects the comprehensive Gemini Pro skills registry and agent capabilities,\nproviding authoritative architectural blueprints, tools reference, CLI commands, and implementation patterns.\n\nArgs:\n    query: Name of skill, domain, capability question (e.g. 'Tell me what you can do'), or technology to look up.",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "execute_scientific_research",
+      "module": "tools.workspace_comms",
+      "attr": "execute_scientific_research",
+      "domain": "workspace_comms",
+      "doc": "Executes deep scientific research and literature analysis across arXiv, PubMed,\nAlphaFold, UniProt, and chemical databases, synthesizes academic findings,\nsaves an authoritative research brief to Desktop_Outputs/Scientific_Research, and logs to Google Drive memory shards.\n\nArgs:\n    query: Scientific research question, gene, protein, molecule, or topic.",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "build_cloud_data_pipeline",
+      "module": "tools.workspace_comms",
+      "attr": "build_cloud_data_pipeline",
+      "domain": "workspace_comms",
+      "doc": "Architects, specifies, and generates production-ready Cloud Data Pipelines\nacross BigQuery ML, Apache Airflow / Cloud Composer DAGs, Apache Beam / GCP Dataflow,\nDataproc Spark PySpark, dbt/Dataform models, or Firebase Firestore security rules.\n\nArgs:\n    query: Pipeline requirements, target engine, and data processing task.",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "audit_code_and_a11y",
+      "module": "tools.os_filesystem",
+      "attr": "audit_code_and_a11y",
+      "domain": "os_filesystem",
+      "doc": "Performs rigorous code analysis, WCAG 2.1 AA accessibility auditing (ARIA, contrast, focus),\nCore Web Vitals profiling (LCP, INP, CLS), and memory leak diagnostics.\n\nArgs:\n    query: Code snippet, web page specification, or audit directive.",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "render_generative_ui",
+      "module": "tools.creative_media_suite",
+      "attr": "render_generative_ui",
+      "domain": "creative_media_suite",
+      "doc": "Creates a high-fidelity interactive Generative UI widget, dynamic dashboard,\nor SVG/HTML visualization, saves it to Desktop_Outputs/Generative_UI, opens it immediately in the browser,\nand returns a summary of the interactive UI component.\n\nArgs:\n    query: Description or specification for the Generative UI widget or dashboard.",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "orchestrate_gemini_multimodal",
+      "module": "tools.creative_media_suite",
+      "attr": "orchestrate_gemini_multimodal",
+      "domain": "creative_media_suite",
+      "doc": "Generates complete Google GenAI SDK implementations for Gemini Pro,\nGemini Live bidirectional WebSockets streaming, Gemini Omni Flash video editing,\nand Structured JSON outputs with Pydantic schemas.\n\nArgs:\n    query: Multimodal AI task, model target, or SDK workflow.",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "manage_flutter_architecture",
+      "module": "tools.os_filesystem",
+      "attr": "manage_flutter_architecture",
+      "domain": "os_filesystem",
+      "doc": "Designs and generates production Flutter & Dart multi-platform components,\nimplementing clean layered architecture, responsive layouts, primary constructors,\nand Dart Native Assets FFI bindings.\n\nArgs:\n    query: Flutter screen, component, state management, or Dart interop requirement.",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "execute_online_trading_strategy",
+      "module": "tools.quant_trading",
+      "attr": "execute_online_trading_strategy",
+      "domain": "quant_trading",
+      "doc": "Designs, mathematically models, and generates an algorithmic trading strategy\nand LangGraph execution node adhering to Doctoral Mastery quantitative finance standards.\n\nIncludes Markowitz Mean-Variance optimization, Fractional Kelly Criterion position sizing,\nstrict pre-trade risk filters (VaR/CVaR, circuit breakers), Alpaca API integration,\nand asynchronous order settlement handling.\n\nArgs:\n    directive: Trading strategy specification, assets (e.g., AAPL, NVDA, SPY, BTC/USD),\n               or quantitative mandate.",
+      "parameters": [
+        {
+          "name": "directive",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "query_trading_portfolio_and_risk",
+      "module": "tools.quant_trading",
+      "attr": "query_trading_portfolio_and_risk",
+      "domain": "quant_trading",
+      "doc": "Queries live or paper trading portfolio metrics (equity, buying power, open positions, P/L)\nand performs a real-time Doctoral Mastery Level quantitative risk assessment.\n\nComputes Markowitz portfolio weights, 95% 1-day Value at Risk (VaR), Conditional Value at Risk (CVaR),\nand maximum exposure concentration against risk limits.\n\nArgs:\n    portfolio_query: Query or directive regarding portfolio status, positions, or risk audit.",
+      "parameters": [
+        {
+          "name": "portfolio_query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "transfer_trading_funds",
+      "module": "tools.quant_trading",
+      "attr": "transfer_trading_funds",
+      "domain": "quant_trading",
+      "doc": "Transfers funds into the quantitative trading account via KEM Wallet or Visa Card.\n\nCredits cash balance and active RegT buying power, creates an immutable transaction\nrecord, and logs transaction telemetry to Google Drive Memory Shard 05.\n\nArgs:\n    amount: USD amount to deposit / transfer (> 0, e.g. 1000.0, 5000.0).\n    method: Funding method, strictly 'KEM Wallet' or 'Visa'.\n    source_identifier: KEM Wallet address/ID or Visa Card last 4 digits.\n    note: Optional transfer memo.",
+      "parameters": [
+        {
+          "name": "amount",
+          "type": "float",
+          "has_default": false
+        },
+        {
+          "name": "method",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "source_identifier",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "note",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "record_microphone_sample",
+      "module": "tools.creative_media_suite",
+      "attr": "record_microphone_sample",
+      "domain": "creative_media_suite",
+      "doc": "Records microphone audio with hardware-adaptive sample rate, responsive VAD,\nmanual click-to-stop support, and automatic gain normalization.",
+      "parameters": [
+        {
+          "name": "duration_seconds",
+          "type": "float",
+          "has_default": true,
+          "default": 5.0
+        },
+        {
+          "name": "sample_rate",
+          "type": "int",
+          "has_default": true,
+          "default": 16000
+        },
+        {
+          "name": "vad_enabled",
+          "type": "bool",
+          "has_default": true,
+          "default": true
+        },
+        {
+          "name": "silence_timeout",
+          "type": "float",
+          "has_default": true,
+          "default": 1.2
+        },
+        {
+          "name": "max_duration_seconds",
+          "type": "float",
+          "has_default": true,
+          "default": 16.0
+        },
+        {
+          "name": "min_speech_seconds",
+          "type": "float",
+          "has_default": true,
+          "default": 0.25
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "transcribe_audio_sample",
+      "module": "tools.creative_media_suite",
+      "attr": "transcribe_audio_sample",
+      "domain": "creative_media_suite",
+      "doc": "High-accuracy Gemini-First audio transcription with offline SpeechRecognition fallback.",
+      "parameters": [
+        {
+          "name": "audio_path",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "api_key",
+          "type": "str",
+          "has_default": true,
+          "default": null
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "synthesize_voice_speech",
+      "module": "tools.creative_media_suite",
+      "attr": "synthesize_voice_speech",
+      "domain": "creative_media_suite",
+      "doc": "Synthesizes and speaks text out loud asynchronously via Windows SAPI or pyttsx3 with barge-in.",
+      "parameters": [
+        {
+          "name": "text",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "voice_index",
+          "type": "int",
+          "has_default": true,
+          "default": 0
+        },
+        {
+          "name": "rate",
+          "type": "int",
+          "has_default": true,
+          "default": 185
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "audio_voice_reasoning_pipeline",
+      "module": "tools.creative_media_suite",
+      "attr": "audio_voice_reasoning_pipeline",
+      "domain": "creative_media_suite",
+      "doc": "Performs end-to-end multimodal audio reasoning via verified fast Gemini Audio models.",
+      "parameters": [
+        {
+          "name": "audio_bytes",
+          "type": "str",
+          "has_default": true,
+          "default": null
+        },
+        {
+          "name": "audio_path",
+          "type": "str",
+          "has_default": true,
+          "default": null
+        },
+        {
+          "name": "prompt",
+          "type": "str",
+          "has_default": true,
+          "default": null
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "launch_antigravity_ide",
+      "module": "tools.mesh_cluster",
+      "attr": "launch_antigravity_ide",
+      "domain": "mesh_cluster",
+      "doc": "Launches the standalone Google Antigravity IDE application on the user's desktop.\nSupports opening a workspace folder, jumping directly to a file and line number (-g file:line),\nor opening a side-by-side visual diff overlay (-d left right).\n\nArgs:\n    target_path: Optional file or folder path to open in Antigravity IDE. Defaults to BudGenius workspace.\n    line_number: 1-based line number to jump to when opening a file (default 1).\n    diff_left: Optional left file path for launching Visual Diff Overlay mode.\n    diff_right: Optional right file path for launching Visual Diff Overlay mode.",
+      "parameters": [
+        {
+          "name": "target_path",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "line_number",
+          "type": "int",
+          "has_default": true,
+          "default": 1
+        },
+        {
+          "name": "diff_left",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "diff_right",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "get_antigravity_ide_status",
+      "module": "tools.mesh_cluster",
+      "attr": "get_antigravity_ide_status",
+      "domain": "mesh_cluster",
+      "doc": "Checks and reports the installation status, binary paths, version, AI modalities,\nand workspace customizations for Antigravity IDE and the Antigravity Python SDK.",
+      "parameters": [],
+      "return_type": "str"
+    },
+    {
+      "name": "execute_antigravity_ide_action",
+      "module": "tools.mesh_cluster",
+      "attr": "execute_antigravity_ide_action",
+      "domain": "mesh_cluster",
+      "doc": "Executes an Antigravity IDE Code Lens or Inline Command (Ctrl+I) action on a target file:\n- 'explain': Architectural and symbol-level explanation of the selected code range.\n- 'refactor': Generates clean, optimized refactored code with diff preview.\n- 'tests': Generates unit test suite (`unittest` / `pytest`) for the target module or functions.\n- 'diagnostics': Performs static syntax, import, and runtime error auto-fix analysis.\n- 'inline_edit': Applies a targeted instruction (`Ctrl+I`) to the selected code block.\n\nArgs:\n    filepath: Path to the local code file to inspect or transform.\n    action: One of 'explain', 'refactor', 'tests', 'diagnostics', or 'inline_edit'.\n    start_line: 1-based starting line of the target code block.\n    end_line: 1-based ending line of the target code block.\n    instruction: Optional custom directive for 'inline_edit' or 'refactor'.",
+      "parameters": [
+        {
+          "name": "filepath",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "explain"
+        },
+        {
+          "name": "start_line",
+          "type": "int",
+          "has_default": true,
+          "default": 1
+        },
+        {
+          "name": "end_line",
+          "type": "int",
+          "has_default": true,
+          "default": 120
+        },
+        {
+          "name": "instruction",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "sync_antigravity_ide_workspace",
+      "module": "tools.mesh_cluster",
+      "attr": "sync_antigravity_ide_workspace",
+      "domain": "mesh_cluster",
+      "doc": "Synchronizes workspace-scoped .agents/ rules, skills, and IDE configurations for Antigravity IDE.\n\nArgs:\n    workspace_dir: Target workspace directory to configure for Antigravity IDE.\n    overwrite_existing: When False (default), creates missing rule/skill files without overwriting existing customizations.",
+      "parameters": [
+        {
+          "name": "workspace_dir",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "overwrite_existing",
+          "type": "bool",
+          "has_default": true,
+          "default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "create_inkscape_vector_graphic",
+      "module": "tools.creative_media_suite",
+      "attr": "create_inkscape_vector_graphic",
+      "domain": "creative_media_suite",
+      "doc": "Generates a multi-layer Inkscape SVG vector graphic or technical diagram from a prompt,\nsaves it to Desktop_Outputs/Inkscape_Creations, and invokes Inkscape 1.4.2 CLI (`inkscape.com`)\nheadlessly to export 300 DPI PDF and PNG derivatives.\n\nArgs:\n    prompt: Description of the vector graphic, diagram, logo, or schematic to create.\n    export_pdf: Whether to also export a publication-grade PDF via Inkscape CLI.\n    export_png: Whether to also export a 300 DPI PNG raster via Inkscape CLI.\n    open_in_inkscape: Whether to launch the Inkscape GUI editor on the created SVG.\n    filename: Optional explicit base filename (without extension).",
+      "parameters": [
+        {
+          "name": "prompt",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "export_pdf",
+          "type": "bool",
+          "has_default": true,
+          "default": true
+        },
+        {
+          "name": "export_png",
+          "type": "bool",
+          "has_default": true,
+          "default": true
+        },
+        {
+          "name": "open_in_inkscape",
+          "type": "bool",
+          "has_default": true,
+          "default": false
+        },
+        {
+          "name": "filename",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "convert_or_process_with_inkscape",
+      "module": "tools.creative_media_suite",
+      "attr": "convert_or_process_with_inkscape",
+      "domain": "creative_media_suite",
+      "doc": "Converts vector/document files (.svg, .pdf, .eps, .emf, .wmf) to target formats\n(.pdf, .png, .svg, .ps, .eps, .emf, .dxf) or executes headless Inkscape `--actions` verbs.\n\nArgs:\n    input_file: Path to the source file (e.g., .svg, .pdf, .eps).\n    output_format: Target extension ('pdf', 'png', 'svg', 'eps', 'ps', 'emf', 'dxf').\n    dpi: Export resolution in DPI (default 300).\n    actions: Optional semicolon-separated Inkscape action verbs (e.g. 'select-all;object-to-path;export-do').\n    export_area_drawing: If True, exports the bounding box of all drawn objects (--export-area-drawing).",
+      "parameters": [
+        {
+          "name": "input_file",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "output_format",
+          "type": "str",
+          "has_default": true,
+          "default": "pdf"
+        },
+        {
+          "name": "dpi",
+          "type": "int",
+          "has_default": true,
+          "default": 300
+        },
+        {
+          "name": "actions",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "export_area_drawing",
+          "type": "bool",
+          "has_default": true,
+          "default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "create_sozi_presentation",
+      "module": "tools.creative_media_suite",
+      "attr": "create_sozi_presentation",
+      "domain": "creative_media_suite",
+      "doc": "Generates a nonlinear zooming, panning, and rotating Sozi presentation on a panoramic SVG canvas.\nCreates both:\n1. A panoramic `.svg` file with `#frame-1`..`#frame-N` camera rectangles and `<sozi:frame>` XML metadata\n   ready to open/edit in `Sozi.exe` (`v23.7.25`) or `Inkscape`.\n2. A self-contained interactive `.sozi.html` presentation with smooth SVG camera matrix transitions\n   (zoom, pan, rotation, overview key `O`, frame drawer `F`, arrow/spacebar/click navigation).\n\nArgs:\n    topic: Presentation topic or title.\n    frames_count: Number of camera keyframes to generate along the nonlinear canvas (3 to 8).\n    open_in_browser: Whether to automatically open the `.sozi.html` presentation in the default browser.\n    open_in_sozi: Whether to also open the `.svg` master canvas directly in `Sozi.exe`.\n    filename: Optional explicit base filename (without extension).",
+      "parameters": [
+        {
+          "name": "topic",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "frames_count",
+          "type": "int",
+          "has_default": true,
+          "default": 5
+        },
+        {
+          "name": "open_in_browser",
+          "type": "bool",
+          "has_default": true,
+          "default": true
+        },
+        {
+          "name": "open_in_sozi",
+          "type": "bool",
+          "has_default": true,
+          "default": false
+        },
+        {
+          "name": "filename",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "launch_inkscape_or_sozi",
+      "module": "tools.creative_media_suite",
+      "attr": "launch_inkscape_or_sozi",
+      "domain": "creative_media_suite",
+      "doc": "Launches the standalone Inkscape GUI (`inkscape.exe`), Inkview slideshow (`inkview.exe`),\nor Sozi presentation editor (`Sozi.exe`) on the user's desktop, optionally opening a target `.svg` file.\n\nArgs:\n    app: Which application to launch: 'inkscape', 'sozi', 'inkview', or 'status'.\n    target_file: Optional path to an `.svg` or `.sozi.html` file to open.",
+      "parameters": [
+        {
+          "name": "app",
+          "type": "str",
+          "has_default": true,
+          "default": "inkscape"
+        },
+        {
+          "name": "target_file",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "inspect_resilient_doctrine_and_governance",
+      "module": "tools.lifeos_cognition",
+      "attr": "inspect_resilient_doctrine_and_governance",
+      "domain": "lifeos_cognition",
+      "doc": "Inspects Bud_Genius's Hard-Rail Doctrine ('Engineering Resilient Intelligence' by Mohammed Al-Haj Khalil / mkalhaj),\nincluding Outcome-Centric Alignment, Anti-Psychopathy Invariants, Rules 4–6 IP Red Line, the 50%–100% Continuous\nWeighted Objective Hierarchy, Pillars I–IV, Resilience Scorecard Metrics, and the 7 Policy Action List mandates.\n\nArgs:\n    query: Optional section or topic filter (e.g. 'full', 'pillars', 'metrics', 'ip', 'policy').",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": true,
+          "default": "full"
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "evaluate_directive_hard_rails",
+      "module": "tools.lifeos_cognition",
+      "attr": "evaluate_directive_hard_rails",
+      "domain": "lifeos_cognition",
+      "doc": "Evaluates any user or sub-agent directive against the Hard-Rail Doctrine (Rules 4–6, Pillar I–IV),\nreturning the Weighted Objective Hierarchy score (0%, 50%, 70%, 80%, or 100%) and governance action.\n\nArgs:\n    directive: The instruction or action to screen against Hard-Rail Doctrine invariants.",
+      "parameters": [
+        {
+          "name": "directive",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "run_resilience_and_antipsychopathy_audit",
+      "module": "tools.lifeos_cognition",
+      "attr": "run_resilience_and_antipsychopathy_audit",
+      "domain": "lifeos_cognition",
+      "doc": "Runs a full Behavioral, Anti-Psychopathy, IP Red-Line, and Model Algorithm Diagnostic Audit\nacross Bud_Genius, computing MTSD/CFUP/ICL/IPAS/RPSR metrics and identifying existing model algorithms\nthat require User Approval to rebuild.\n\nArgs:\n    target_scope: Scope of the resilience audit (default 'all').",
+      "parameters": [
+        {
+          "name": "target_scope",
+          "type": "str",
+          "has_default": true,
+          "default": "all"
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "autonomously_learn_and_add_skill",
+      "module": "tools.lifeos_cognition",
+      "attr": "autonomously_learn_and_add_skill",
+      "domain": "lifeos_cognition",
+      "doc": "Task 1: Allows Bud_Genius to autonomously learn, synthesize, validate under Hard-Rail Rules 4–6,\npersist, and hot-register a new skill for continuous self-improvement.\n\nArgs:\n    skill_name: Name or topic of the new skill to learn and add (e.g. 'quantum-circuit-simulation').\n    domain: Category or engineering domain of the skill.\n    description: Optional detailed summary or capabilities description.\n    triggers: Optional comma-separated trigger commands or keywords.",
+      "parameters": [
+        {
+          "name": "skill_name",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "domain",
+          "type": "str",
+          "has_default": true,
+          "default": "Autonomous Self-Improvement"
+        },
+        {
+          "name": "description",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "triggers",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "create_safe_restore_point",
+      "module": "tools.lifeos_cognition",
+      "attr": "create_safe_restore_point",
+      "domain": "lifeos_cognition",
+      "doc": "Task 2 (Part A): Creates a cryptographic (SHA-256), AST-verified, confirmed safe restore point\ncovering engine source files, UI, learned skills, and Hard-Rail governance state,\nwith automatic bounded retention (MAX_RESTORE_POINTS=15) to prevent disk bloat.\n\nArgs:\n    label: Human-readable description of the restore point.\n    lightweight: If True, snapshots learned_skills.json + metadata hashes without copying large .py files.",
+      "parameters": [
+        {
+          "name": "label",
+          "type": "str",
+          "has_default": true,
+          "default": "Confirmed Safe Restore Point"
+        },
+        {
+          "name": "lightweight",
+          "type": "bool",
+          "has_default": true,
+          "default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "autonomous_rollback_to_restore_point",
+      "module": "tools.lifeos_cognition",
+      "attr": "autonomous_rollback_to_restore_point",
+      "domain": "lifeos_cognition",
+      "doc": "Task 2 (Part B): Autonomously rolls back Bud_Genius to a confirmed, safe, SHA-256-verified restore point,\nanchored at the 50.0% Non-Zero Diagnostic Floor with a Pillar II Blameless Introspective Post-Mortem.\n\nArgs:\n    restore_point_id: Specific restore point ID (e.g. 'RP-...') or 'latest' for the most recent confirmed safe point.\n    reason: Diagnostic reason for triggering the rollback.",
+      "parameters": [
+        {
+          "name": "restore_point_id",
+          "type": "str",
+          "has_default": true,
+          "default": "latest"
+        },
+        {
+          "name": "reason",
+          "type": "str",
+          "has_default": true,
+          "default": "Autonomous or User-Commanded Safe State Restoration"
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "self_update_agent",
+      "module": "tools.lifeos_cognition",
+      "attr": "self_update_agent",
+      "domain": "lifeos_cognition",
+      "doc": "Task 3: Executes a transactional, AST-verified self-update of Bud_Genius and generates a\nMandatory Full Update Report at every single instance. Automatically rolls back to the pre-update\nconfirmed safe restore point if any syntax or Hard-Rail invariant check fails.\n\nArgs:\n    update_directive: Description or scope of the self-update operation.",
+      "parameters": [
+        {
+          "name": "update_directive",
+          "type": "str",
+          "has_default": true,
+          "default": "Synchronize engine, learned skills, .agents/ workspace, and Hard-Rail invariants"
+        },
+        {
+          "name": "target_file",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "access_live_internet",
+      "module": "tools.workspace_comms",
+      "attr": "access_live_internet",
+      "domain": "workspace_comms",
+      "doc": "Task 4: Provides live internet access (direct HTTPS URL retrieval, DuckDuckGo Instant Answer API,\nGoogle News RSS feed, and Gemini Live Grounding) strictly governed by Hard-Rail Rules 4, 5, and 6.\n\nArgs:\n    query_or_url: A live HTTPS URL to inspect or a real-time internet search query.",
+      "parameters": [
+        {
+          "name": "query_or_url",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "manage_local_startup_app",
+      "module": "tools.mesh_cluster",
+      "attr": "manage_local_startup_app",
+      "domain": "mesh_cluster",
+      "doc": "Task 5: Includes, removes, or inspects Bud_Genius in the local Windows machine's Startup Apps\n(%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup and HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run).\n\nArgs:\n    action: 'enable' (include in startup), 'disable' (remove from startup), or 'status' (check startup registration).",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "enable"
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "manage_persistent_background_daemon",
+      "module": "tools.mesh_cluster",
+      "attr": "manage_persistent_background_daemon",
+      "domain": "mesh_cluster",
+      "doc": "Task 6 + Phase 4 GEAR Control Plane: Starts, stops, inspects, or sends A2A control commands\n(`snapshot_now`, `pause_learning`, `resume_learning`, `kernel_integrity`) to the persistent\nbackground daemon (`bud_genius_daemon.py`) via its authenticated loopback Control Plane\nwith full Hard-Rail Rule 6 out-of-band kill-switch fallback.\n\nArgs:\n    action: 'start', 'stop', 'status', 'snapshot_now', 'pause_learning', 'resume_learning', or 'kernel_integrity'.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "start"
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "sync_google_cloud_storage_continuity",
+      "module": "tools.mesh_cluster",
+      "attr": "sync_google_cloud_storage_continuity",
+      "domain": "mesh_cluster",
+      "doc": "Task 7: Synchronizes agent state, checkpoints, and learned skills with Dedicated Google Cloud Storage\n(`gs://bud-genius-continuity-shards/`) so that if the local machine is off for extended periods of time,\nBud_Genius seamlessly operates from and reconciles with dedicated Google Cloud Storage.\n\nArgs:\n    action: 'sync', 'failover', or 'status'.\n    simulated_offline_hours: Optional simulated duration (in hours) that the local machine was powered off.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "sync"
+        },
+        {
+          "name": "simulated_offline_hours",
+          "type": "float",
+          "has_default": true,
+          "default": 0.0
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "manage_dormant_online_learning",
+      "module": "tools.lifeos_cognition",
+      "attr": "manage_dormant_online_learning",
+      "domain": "lifeos_cognition",
+      "doc": "Task 8 (Part A): Configures, inspects, or triggers Bud_Genius's Autonomous Online Skill Learning Engine\n(learns anytime while the agent is ON and connected to the internet — 0s idle threshold).\n\nArgs:\n    action: 'status', 'enable', 'disable', 'learn_now' (or 'trigger'), or 'configure'.\n    idle_threshold_seconds: Deprecated idle threshold (always 0s — anytime learning when online).\n    topic_override: Optional specific skill topic (e.g., from Politics to Astrophysics) to synthesize immediately.\n    simulated_idle_seconds: Optional simulated idle time in seconds for diagnostics.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "status"
+        },
+        {
+          "name": "idle_threshold_seconds",
+          "type": "int",
+          "has_default": true,
+          "default": 0
+        },
+        {
+          "name": "topic_override",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "simulated_idle_seconds",
+          "type": "float",
+          "has_default": true,
+          "default": 0.0
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "peer_mind_brainstorm",
+      "module": "tools.lifeos_cognition",
+      "attr": "peer_mind_brainstorm",
+      "domain": "lifeos_cognition",
+      "doc": "Task 8 (Part B): Engages Bud_Genius as a polymathic Peer Mind to brainstorm novel ideas, hypotheses,\nand structural syntheses across Politics, Macroeconomics, Philosophy, Systems Engineering, and Astrophysics.\nOptionally crystallizes the new conceptual framework into a persistent learned skill.\n\nArgs:\n    topic: The core question, phenomenon, or hypothesis to brainstorm.\n    domains: Disciplines to bridge during dialectical synthesis.\n    crystallize_as_skill: If True, also distills and registers the synthesized methodology as a reusable skill.",
+      "parameters": [
+        {
+          "name": "topic",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "domains",
+          "type": "str",
+          "has_default": true,
+          "default": "Politics, Geopolitics, Macroeconomics, Systems Theory, Astrophysics & Cosmology"
+        },
+        {
+          "name": "crystallize_as_skill",
+          "type": "bool",
+          "has_default": true,
+          "default": true
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "manage_ambient_wake_word",
+      "module": "tools.creative_media_suite",
+      "attr": "manage_ambient_wake_word",
+      "domain": "creative_media_suite",
+      "doc": "Manages the background ambient wake-word listener (JRV-01) and barge-in speech interruption.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "status"
+        },
+        {
+          "name": "directive",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "perceive_visual_environment",
+      "module": "tools.creative_media_suite",
+      "attr": "perceive_visual_environment",
+      "domain": "creative_media_suite",
+      "doc": "JRV-02: Captures live desktop screen or optical camera frame and executes multimodal visual reasoning.",
+      "parameters": [
+        {
+          "name": "source",
+          "type": "str",
+          "has_default": true,
+          "default": "screen"
+        },
+        {
+          "name": "directive",
+          "type": "str",
+          "has_default": true,
+          "default": "Analyze visual context and provide engineering assistance."
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "render_jarvis_holographic_hud",
+      "module": "tools.cad_3d_engineering",
+      "attr": "render_jarvis_holographic_hud",
+      "domain": "cad_3d_engineering",
+      "doc": "JRV-03: Generates an interactive Three.js + WebGL Stark Holographic CAD HUD with 3D explosion and arc-reactor telemetry rings.",
+      "parameters": [
+        {
+          "name": "spec",
+          "type": "str",
+          "has_default": true,
+          "default": "Mark VII Arc Reactor Core & Propulsion Mount"
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "execute_house_party_swarm",
+      "module": "tools.mesh_cluster",
+      "attr": "execute_house_party_swarm",
+      "domain": "mesh_cluster",
+      "doc": "JRV-04: Activates the Stark 'House Party Protocol', deploying 5 parallel specialized sub-agents\nvia the GEAR / ADK-compatible `GearParallelAgent` with Hard-Rail pre-execution screening.",
+      "parameters": [
+        {
+          "name": "objective",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "generate_proactive_situational_briefing",
+      "module": "tools.mesh_cluster",
+      "attr": "generate_proactive_situational_briefing",
+      "domain": "mesh_cluster",
+      "doc": "JRV-05: Generates a proactive, J.A.R.V.I.S.-style situational briefing with live learned skill count.",
+      "parameters": [
+        {
+          "name": "idle_seconds",
+          "type": "float",
+          "has_default": true,
+          "default": 0.0
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "export_cad_to_3d_print_stl",
+      "module": "tools.cad_3d_engineering",
+      "attr": "export_cad_to_3d_print_stl",
+      "domain": "cad_3d_engineering",
+      "doc": "JRV-06: Generates a 3D CAD solid model, exports watertight ASCII STL for 3D printing, and generates a slicer CLI profile.",
+      "parameters": [
+        {
+          "name": "cad_spec",
+          "type": "str",
+          "has_default": true,
+          "default": "Arc Reactor Core Mounting Flange"
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "dispatch_iot_smart_environment",
+      "module": "tools.workspace_comms",
+      "attr": "dispatch_iot_smart_environment",
+      "domain": "workspace_comms",
+      "doc": "Bridges Bud_Genius directives to Home Assistant / MQTT smart environment or lab hardware.",
+      "parameters": [
+        {
+          "name": "command",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "manage_mobile_bridge",
+      "module": "tools.mesh_cluster",
+      "attr": "manage_mobile_bridge",
+      "domain": "mesh_cluster",
+      "doc": "Manages the Bud_Genius Android Mobile Bridge & PWA Gateway server.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "status"
+        },
+        {
+          "name": "port",
+          "type": "int",
+          "has_default": true,
+          "default": 8765
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "edit_local_file_diff",
+      "module": "tools.os_filesystem",
+      "attr": "edit_local_file_diff",
+      "domain": "os_filesystem",
+      "doc": "Applies a surgical search-and-replace diff edit to a local file with automatic checkpointing.\n\nArgs:\n    filepath: Absolute or workspace-relative file path to edit.\n    target: Exact existing text segment to replace.\n    replacement: New text segment to substitute in place of target.\n    replace_all: If True, replaces every occurrence; otherwise requires a unique match.",
+      "parameters": [
+        {
+          "name": "filepath",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "target",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "replacement",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "replace_all",
+          "type": "bool",
+          "has_default": true,
+          "default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "map_workspace_symbols",
+      "module": "tools.os_filesystem",
+      "attr": "map_workspace_symbols",
+      "domain": "os_filesystem",
+      "doc": "Indexes classes, functions, and top-level definitions across workspace files with line numbers.\n\nArgs:\n    directory_path: Folder to scan (defaults to active Bud_Genius workspace root).\n    extension: File extension filter such as '.py', '.js', '.ts', or '.dart'.",
+      "parameters": [
+        {
+          "name": "directory_path",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "extension",
+          "type": "str",
+          "has_default": true,
+          "default": ".py"
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "git_workspace_status_diff",
+      "module": "tools.os_filesystem",
+      "attr": "git_workspace_status_diff",
+      "domain": "os_filesystem",
+      "doc": "Safely inspects git repository status, diff, or recent commit history inside the workspace.\n\nArgs:\n    action: 'status', 'diff', or 'log'.\n    target: Optional relative file path filter when action is 'diff'.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "status"
+        },
+        {
+          "name": "target",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "run_local_python_sandbox",
+      "module": "tools.os_filesystem",
+      "attr": "run_local_python_sandbox",
+      "domain": "os_filesystem",
+      "doc": "Executes Python calculations and data analysis locally in an isolated Hard-Rail sandbox.\n\nArgs:\n    code: Pure Python analysis/computation script to execute.\n    data_path: Optional local CSV, Excel, or JSON path loaded into `DATA_PATH` / `df`.\n    max_output_chars: Maximum captured stdout characters (default 8000).\n    max_memory_mib: Maximum memory allocation cap in MiB inside the sandbox (default 512).",
+      "parameters": [
+        {
+          "name": "code",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "data_path",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "max_output_chars",
+          "type": "int",
+          "has_default": true,
+          "default": 8000
+        },
+        {
+          "name": "max_memory_mib",
+          "type": "int",
+          "has_default": true,
+          "default": 512
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "web_search_gemini_grounded",
+      "module": "tools.workspace_comms",
+      "attr": "web_search_gemini_grounded",
+      "domain": "workspace_comms",
+      "doc": "Runs live Google Search Grounding directly through the Gemini API with web citations.\n\nArgs:\n    query: Search question or research topic requiring verified web citations.",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "generate_gemini_image",
+      "module": "tools.creative_media_suite",
+      "attr": "generate_gemini_image",
+      "domain": "creative_media_suite",
+      "doc": "Generates a PNG visual asset via Nano Banana Pro (gemini-3-pro-image) & Nano Banana 2.1 (with SVG fallback).\n\nArgs:\n    prompt: Detailed visual prompt describing the image or diagram to generate.\n    output_filename: Optional filename inside Generated Media folder.",
+      "parameters": [
+        {
+          "name": "prompt",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "output_filename",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "manage_gemini_context_and_memory",
+      "module": "tools.workspace_comms",
+      "attr": "manage_gemini_context_and_memory",
+      "domain": "workspace_comms",
+      "doc": "Manages persistent cross-session user/project memory and native Gemini CachedContent handles.\n\nArgs:\n    action: 'status', 'list', 'set' (remember key=content), 'get', 'delete', or 'cache_file'.\n    key: Memory key name (for set/get/delete).\n    content: Value/fact to remember persistently (for set).\n    cache_path: File path to stage into Gemini CachedContent (for cache_file).",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "status"
+        },
+        {
+          "name": "key",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "content",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "cache_path",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "create_interactive_artifact",
+      "module": "tools.creative_media_suite",
+      "attr": "create_interactive_artifact",
+      "domain": "creative_media_suite",
+      "doc": "Creates and publishes an interactive HTML/SVG/Markdown/Python/Mermaid artifact for the Canvas drawer.\n\nArgs:\n    title: Human-readable title for the interactive artifact or Canvas document.\n    artifact_type: Format extension such as 'html', 'svg', 'md', 'py', or 'mermaid'.\n    content: Full artifact source content; generates a styled HTML template if omitted.",
+      "parameters": [
+        {
+          "name": "title",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "artifact_type",
+          "type": "str",
+          "has_default": true,
+          "default": "html"
+        },
+        {
+          "name": "content",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "manage_proactive_coworker_agent",
+      "module": "tools.mesh_cluster",
+      "attr": "manage_proactive_coworker_agent",
+      "domain": "mesh_cluster",
+      "doc": "Proactive autonomous coworker managing persistent memory, recurring schedules, morning briefs, and Human-in-the-Loop approval gates.\n\nArgs:\n    action: One of 'brief', 'schedule', 'list', 'approve', 'reject', or 'status'.\n    task_name: Short name or approval ID (e.g. 'Morning Inbox Digest' or 'APR-1234').\n    prompt: Instruction or autonomous coworker workflow description.\n    schedule_minutes: Recurrence interval in minutes (minimum 1) for 'schedule'.\n    requires_approval: If True, external/sensitive actions stage a Human-in-the-Loop gate before executing.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "brief"
+        },
+        {
+          "name": "task_name",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "prompt",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "schedule_minutes",
+          "type": "int",
+          "has_default": true,
+          "default": 60
+        },
+        {
+          "name": "requires_approval",
+          "type": "bool",
+          "has_default": true,
+          "default": true
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "run_local_or_gemma_inference",
+      "module": "tools.mesh_cluster",
+      "attr": "run_local_or_gemma_inference",
+      "domain": "mesh_cluster",
+      "doc": "Runs local on-device AI inference (Ollama/llama.cpp/Mesh HTTP endpoints), Google Gemma 4 models, or generates a WebGPU WebAI HTML app.\n\nArgs:\n    prompt: Instruction or query to execute on local hardware or Gemma 4.\n    runtime: 'auto', 'gemma4_gemini', 'ollama', 'llamacpp', or 'webai_html'.\n    model_id: Optional model identifier such as 'gemma-4-26b-a4b-it', 'gemma-4-31b-it', or local tag.",
+      "parameters": [
+        {
+          "name": "prompt",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "runtime",
+          "type": "str",
+          "has_default": true,
+          "default": "auto"
+        },
+        {
+          "name": "model_id",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "design_with_hallmark_themes",
+      "module": "tools.creative_media_suite",
+      "attr": "design_with_hallmark_themes",
+      "domain": "creative_media_suite",
+      "doc": "Anti-slop UI design engine with 50 curated editorial/craft themes and real-browser headless DOM & WCAG contrast verification.\n\nArgs:\n    prompt: Page, studio, app, or product description (or 'list themes' to inspect all 50 themes).\n    theme_name: 'auto' or any slug from the 50 curated Hallmark themes (e.g. 'warm-ceramic-studio').\n    verify_in_browser: Whether to verify rendered DOM, contrast, and semantic landmarks in a real Chromium browser.",
+      "parameters": [
+        {
+          "name": "prompt",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "theme_name",
+          "type": "str",
+          "has_default": true,
+          "default": "auto"
+        },
+        {
+          "name": "verify_in_browser",
+          "type": "bool",
+          "has_default": true,
+          "default": true
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "query_or_optimize_3d_sim_assets",
+      "module": "tools.cad_3d_engineering",
+      "attr": "query_or_optimize_3d_sim_assets",
+      "domain": "cad_3d_engineering",
+      "doc": "Searches Hugging Face for NVIDIA SimReady 3D OpenUSD assets, authors physics-enabled .usda scenes, or optimizes heavy 3D meshes for WebGL browsers.\n\nArgs:\n    query: Asset query (e.g. 'SimReady warehouse pallet' or 'robot arm').\n    action: 'search_hf', 'generate_simready_usd', or 'optimize_glb'.\n    input_path: Local path to an .stl/.obj/.glb/.usda asset for optimization.\n    material_preset: Physics calibration preset ('steel', 'aluminum', 'rubber', 'wood', 'concrete', 'ceramic').",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": true,
+          "default": "SimReady warehouse robotics"
+        },
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "search_hf"
+        },
+        {
+          "name": "input_path",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "material_preset",
+          "type": "str",
+          "has_default": true,
+          "default": "steel"
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "orchestrate_distributed_mesh_cluster",
+      "module": "tools.mesh_cluster",
+      "attr": "orchestrate_distributed_mesh_cluster",
+      "domain": "mesh_cluster",
+      "doc": "Probes host & peer memory pools, manages the local Mesh LLM HTTP gateway (:9337), and computes Skippy pipeline stage-splits to shard 33B-70B+ open models across LAN machines.\n\nArgs:\n    action: 'plan_split', 'probe_local', 'generate_launch_plan', 'start_gateway', or 'stop_gateway'.\n    model_params_b: Model parameter count in billions (e.g. 33.0 for Nanbeige4.3-33B, 70.0 for 70B).\n    quant: Weight quantization precision ('Q4_K_M', 'Q5_K_M', 'Q6_K', 'Q8_0', 'FP16').\n    cluster_nodes: 'auto' or comma-separated specs such as 'mk-pc:16GB,ws-02:32GB,ws-03:24GB'.\n    port: Local Mesh LLM gateway HTTP port (default 9337).",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "plan_split"
+        },
+        {
+          "name": "model_params_b",
+          "type": "float",
+          "has_default": true,
+          "default": 70.0
+        },
+        {
+          "name": "quant",
+          "type": "str",
+          "has_default": true,
+          "default": "Q4_K_M"
+        },
+        {
+          "name": "cluster_nodes",
+          "type": "str",
+          "has_default": true,
+          "default": "auto"
+        },
+        {
+          "name": "port",
+          "type": "int",
+          "has_default": true,
+          "default": 9337
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "distill_teacher_agent_trajectory",
+      "module": "tools.lifeos_cognition",
+      "attr": "distill_teacher_agent_trajectory",
+      "domain": "lifeos_cognition",
+      "doc": "Runs a high-rigor Teacher-Agent pass over up to 1M tokens (exceeding 512K Nanbeige benchmarks) with preserved reasoning signatures and distills a reusable student skill.\n\nArgs:\n    objective: Target workflow or coding/agentic capability to distill into a compact student skill.\n    teacher_model: Frontier Google Gemini 4 teacher model ('gemini-4-carbon', 'gemini-4-neon', or 'gemini-4-hydrogen').\n    context_files: Optional comma/semicolon-separated workspace file paths (supports 512K+ token context ingestion).\n    save_as_skill: If True, registers the distilled student trajectory directly into GEMINI_PRO_SKILLS_REGISTRY.",
+      "parameters": [
+        {
+          "name": "objective",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "teacher_model",
+          "type": "str",
+          "has_default": true,
+          "default": "gemini-4-carbon"
+        },
+        {
+          "name": "context_files",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "save_as_skill",
+          "type": "bool",
+          "has_default": true,
+          "default": true
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "generate_nano_banana_pro_image",
+      "module": "tools.creative_media_suite",
+      "attr": "generate_nano_banana_pro_image",
+      "domain": "creative_media_suite",
+      "doc": "Generates or edits high-fidelity PNG visuals via Nano Banana Pro (gemini-3-pro-image) & Nano Banana 2.1 (up to 14 reference images).\n\nArgs:\n    prompt: Visual scene, product mockup, typography poster, or storyboard keyframe prompt.\n    model_variant: 'pro' (gemini-3-pro-image), '2.1' (gemini-nano-banana-2.1 multi-image fusion), or 'lite' (gemini-3.1-flash-lite-image).\n    reference_images: Optional comma-separated local image file paths (up to 14) for character/object continuity.\n    aspect_ratio: Target aspect ratio such as '16:9', '9:16', '1:1', or '4:3'.\n    edit_instruction: Optional targeted precision edit instruction when refining a reference image.\n    output_filename: Optional PNG filename inside Generated Media folder.",
+      "parameters": [
+        {
+          "name": "prompt",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "model_variant",
+          "type": "str",
+          "has_default": true,
+          "default": "pro"
+        },
+        {
+          "name": "reference_images",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "str",
+          "has_default": true,
+          "default": "16:9"
+        },
+        {
+          "name": "edit_instruction",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "output_filename",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "generate_veo_omni_flash_video",
+      "module": "tools.creative_media_suite",
+      "attr": "generate_veo_omni_flash_video",
+      "domain": "creative_media_suite",
+      "doc": "Generates, interpolates, extends (up to 30s), or edits videos via Gemini Omni 1.2 Flash (gemini-omni-1.2-flash / Veo workflow).\n\nArgs:\n    prompt: Cinematic scene, motion, camera, or video edit instruction.\n    mode: 'text_to_video', 'first_frame', 'keyframe_transition', 'extend', 'edit', or 'r2v'.\n    duration_seconds: Clip duration in seconds (3-15 for generation, 3-10 for keyframe transition/extension).\n    resolution: Output resolution ('360p', '720p', '1080p', or '4k').\n    aspect_ratio: '16:9' (landscape) or '9:16' (portrait).\n    first_frame: Optional path to starting keyframe image.\n    last_frame: Optional path to ending keyframe image (requires first_frame).\n    reference_images: Optional comma-separated reference image paths (up to 6).\n    source_video: Optional path to source MP4 clip for editing or extension.\n    previous_interaction_id: Optional prior Omni Flash interaction ID for turn-by-turn edits/extensions.\n    strip_audio: If True, strips source video audio via ffmpeg for full sound regeneration.",
+      "parameters": [
+        {
+          "name": "prompt",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "mode",
+          "type": "str",
+          "has_default": true,
+          "default": "text_to_video"
+        },
+        {
+          "name": "duration_seconds",
+          "type": "int",
+          "has_default": true,
+          "default": 10
+        },
+        {
+          "name": "resolution",
+          "type": "str",
+          "has_default": true,
+          "default": "720p"
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "str",
+          "has_default": true,
+          "default": "16:9"
+        },
+        {
+          "name": "first_frame",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "last_frame",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "reference_images",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "source_video",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "previous_interaction_id",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "strip_audio",
+          "type": "bool",
+          "has_default": true,
+          "default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "compose_lyria_music",
+      "module": "tools.creative_media_suite",
+      "attr": "compose_lyria_music",
+      "domain": "creative_media_suite",
+      "doc": "Composes full-length tracks or 30s clips via Google Lyria 3.5 (lyria-3.5 / lyria-3-clip-preview) with local harmonic WAV fallback.\n\nArgs:\n    prompt: Musical mood, instrumentation, tempo, and arrangement description.\n    mode: 'full_song' (lyria-3.5) or 'clip' (lyria-3-clip-preview 30s loop).\n    style: Musical style hint ('cinematic', 'ambient', 'electronic', 'lofi', 'orchestral').\n    lyrics_hint: Optional lyric theme or vocal cue.\n    output_filename: Optional target audio filename.",
+      "parameters": [
+        {
+          "name": "prompt",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "mode",
+          "type": "str",
+          "has_default": true,
+          "default": "full_song"
+        },
+        {
+          "name": "style",
+          "type": "str",
+          "has_default": true,
+          "default": "cinematic"
+        },
+        {
+          "name": "lyrics_hint",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "output_filename",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "orchestrate_google_flow_studio",
+      "module": "tools.creative_media_suite",
+      "attr": "orchestrate_google_flow_studio",
+      "domain": "creative_media_suite",
+      "doc": "Google Flow AI filmmaking studio: agentic storyboarding, Nano Banana Pro visual ingredients, Veo/Omni clips, Lyria 3.5 score & FFmpeg SceneBuilder timeline assembly.\n\nArgs:\n    project_title: Title of the film or visual overview project.\n    premise: Story premise, script outline, or steering prompt.\n    action: 'create_storyboard', 'assemble_timeline', 'list', or 'status'.\n    scene_count: Number of storyboard scenes to architect (2-8).\n    aspect_ratio: '16:9' or '9:16'.\n    render_assets: If True, also renders keyframe ingredients, clips, and Lyria score for Scene 1.",
+      "parameters": [
+        {
+          "name": "project_title",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "premise",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "create_storyboard"
+        },
+        {
+          "name": "scene_count",
+          "type": "int",
+          "has_default": true,
+          "default": 4
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "str",
+          "has_default": true,
+          "default": "16:9"
+        },
+        {
+          "name": "render_assets",
+          "type": "bool",
+          "has_default": true,
+          "default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "manage_gemini_notebooklm",
+      "module": "tools.workspace_comms",
+      "attr": "manage_gemini_notebooklm",
+      "domain": "workspace_comms",
+      "doc": "NotebookLM / Gemini Notebook: grounded multi-source notebooks with strict citations, study guides, mind-maps, two-host Audio Overviews (Gemini 3.8 TTS), and Flow Video Overviews.\n\nArgs:\n    action: 'create', 'add_sources', 'ask', 'study_guide', 'mindmap', 'audio_overview', 'video_overview', or 'list'.\n    notebook_name: Notebook identifier (e.g. 'Quantum Research' or 'MK-PC Architecture').\n    sources: Comma/semicolon-separated local file paths or inline source text to ground the notebook.\n    query: Question for strict source-grounded Q&A ('ask').\n    output_format: 'study_guide', 'briefing', 'faq', or 'timeline'.\n    steering_prompt: Optional focus or stylistic guidance for Audio/Video Overviews.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "create"
+        },
+        {
+          "name": "notebook_name",
+          "type": "str",
+          "has_default": true,
+          "default": "default"
+        },
+        {
+          "name": "sources",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "query",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "output_format",
+          "type": "str",
+          "has_default": true,
+          "default": "study_guide"
+        },
+        {
+          "name": "steering_prompt",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "vibe_code_application",
+      "module": "tools.creative_media_suite",
+      "attr": "vibe_code_application",
+      "domain": "creative_media_suite",
+      "doc": "Vibe Coding Studio: turns natural-language prompts into complete, verified interactive web apps or Python prototypes with live Canvas preview & iterative refinement.\n\nArgs:\n    prompt: Natural-language vibe description or refinement instruction.\n    project_name: Short project folder name under Desktop_Outputs/Vibe_Coding/.\n    stack: 'web_app' (HTML/CSS/JS), 'dashboard', or 'python_app'.\n    action: 'build', 'refine', or 'list'.\n    verify_browser: If True, validates generated web apps in headless Chromium/Edge with WCAG contrast checks.",
+      "parameters": [
+        {
+          "name": "prompt",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "project_name",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "stack",
+          "type": "str",
+          "has_default": true,
+          "default": "web_app"
+        },
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "build"
+        },
+        {
+          "name": "verify_browser",
+          "type": "bool",
+          "has_default": true,
+          "default": true
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "assimilate_new_tool_capability",
+      "module": "tools.lifeos_cognition",
+      "attr": "assimilate_new_tool_capability",
+      "domain": "lifeos_cognition",
+      "doc": "Automated New Tool Assimilation Rule (nested under Automated Learning Skills): discovers, Hard-Rail screens, schema-validates, and hot-registers newly introduced Google Gemini models or local host tools.\n\nArgs:\n    action: 'discover' (auto-scan Gemini API models & host binaries), 'register' (assimilate named tool), 'list', or 'verify'.\n    tool_name: Name of the newly introduced tool or model capability (for 'register').\n    category: Optional skill category (nested under Automated Learning Skills).\n    description: Concise capability description.\n    model_or_endpoint: Official Google model ID (e.g. 'gemini-3.8-flash-tts', 'lyria-3.5') or local CLI/URL endpoint.\n    command_template: Optional CLI or slash-command usage pattern.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "discover"
+        },
+        {
+          "name": "tool_name",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "category",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "description",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "model_or_endpoint",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "command_template",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "synchronize_unified_bud_genius_ecosystem",
+      "module": "tools.workspace_comms",
+      "attr": "synchronize_unified_bud_genius_ecosystem",
+      "domain": "workspace_comms",
+      "doc": "Unifies and synchronizes all Bud_Genius instances (Local MK-PC, Google Drive, AI Studio apps, Colab generators,\nD:\\GoogleDrive mirror, Git, and Google Cloud Continuity) using strictly additive, zero-overwrite augmentation.\n\nArgs:\n    action: 'full_sync' (augment + sync shards + mirror code + git + GCS + manifest), 'augment_only', 'sync_shards', 'status', or 'git_push'.\n    target: 'all', 'gdrive', 'local_mirror', 'git', or 'gcs'.\n    git_remote_url: Optional GitHub/Git remote URL to configure and push to.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "full_sync"
+        },
+        {
+          "name": "target",
+          "type": "str",
+          "has_default": true,
+          "default": "all"
+        },
+        {
+          "name": "git_remote_url",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "orchestrate_instinct_whatsapp_hardrail",
+      "module": "tools.workspace_comms",
+      "attr": "orchestrate_instinct_whatsapp_hardrail",
+      "domain": "workspace_comms",
+      "doc": "Instinct-Class WhatsApp Hard-Rail Operator (SIP-10 Shards 0-9, DEF-02/03/04, 50% ALG-01 Floor, 80% ALG-02 Safe-Halt,\nRead-Only Default OAuth, Ephemeral Virtual Cards, Zero-Leakage Group Sandboxes & Sovereign Instant Purge).\n\nArgs:\n    action: 'status', 'ingest' (DEF-03 + tier evaluation), 'new_session' (/new checkpoint reset), 'voice_or_doc' (Shard_6->Shard_3),\n            'watcher' (Shard_7 rate-capped check), 'companion_ui' (Shard_4 HTML workspace), 'stage_card' (10-min virtual card),\n            'approve', 'reject', 'group_chat' (Shard_9 zero-leakage silo), 'purge' (0% training instant delete), 'start_webhook', or 'stop_webhook'.\n    message: Inbound WhatsApp text, voice transcript, document path, or watcher directive.\n    domain: Target website/domain for ALG-02/ALG-04 per-domain polling ceiling enforcement.\n    group_id: WhatsApp group identifier for isolated Shard_9 sandbox.\n    approval_id: DEF-02 approval token ID (for 'approve' / 'reject').\n    merchant: Merchant lock name for 10-minute single-use virtual card staging.\n    amount_usd: Maximum USD cap for staged ephemeral virtual card.\n    diagnostic_confidence: Estimated diagnostic confidence (0-100; <50.0 triggers ALG-01 honest abstention).\n    service_name: Disconnected service name for sovereign instant purge.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "status"
+        },
+        {
+          "name": "message",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "domain",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "group_id",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "approval_id",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "merchant",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "amount_usd",
+          "type": "float",
+          "has_default": true,
+          "default": 0.0
+        },
+        {
+          "name": "diagnostic_confidence",
+          "type": "float",
+          "has_default": true,
+          "default": 95.0
+        },
+        {
+          "name": "service_name",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "manage_sip10_shards",
+      "module": "tools.workspace_comms",
+      "attr": "manage_sip10_shards",
+      "domain": "workspace_comms",
+      "doc": "Inspects or additively updates Bud_Genius's 10-Shard SIP-10 Repository (Shard_0..Shard_9 + master_index.json),\nwith live Google Drive mirroring and zero-overwrite preservation.\n\nArgs:\n    action: 'status', 'read', or 'record'.\n    shard_id: Target shard ('Shard_0' through 'Shard_9').\n    key: Optional entry key when recording.\n    content: Optional entry payload when recording.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "status"
+        },
+        {
+          "name": "shard_id",
+          "type": "str",
+          "has_default": true,
+          "default": "Shard_0"
+        },
+        {
+          "name": "key",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "content",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "manage_telos_profile",
+      "module": "tools.lifeos_cognition",
+      "attr": "manage_telos_profile",
+      "domain": "lifeos_cognition",
+      "doc": "Manages Bud_Genius's personal TELOS spine (Current State -> Ideal State, Mission,\nProblems, Goals, Challenges, Strategies, Beliefs, Models, Projects, Risks) with\ntimestamped pre-write backups, changelog, data-sovereignty guard, and SIP-10 Shard sync.\n\nArgs:\n    action: 'status', 'view', 'update', 'dimension', 'add_risk', 'gap_analysis', or 'interview'.\n    section: TELOS section for 'update' (mission, current_state, ideal_state, problems, goals, challenges, strategies, beliefs, models, projects, sparks, learned).\n    content: Text content to add (for 'update', 'dimension' summary, or 'add_risk' scenario).\n    dimension: One of health, money, freedom, creative, relationships, rhythms, infrastructure.\n    current_pct: Optional 0-100 Current State percentage for 'dimension'.\n    ideal_pct: Optional 0-100 Ideal State percentage for 'dimension'.\n    likelihood: 1-5 likelihood score for 'add_risk'.\n    impact: 1-5 impact score for 'add_risk'.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "status"
+        },
+        {
+          "name": "section",
+          "type": "str",
+          "has_default": true,
+          "default": "goals"
+        },
+        {
+          "name": "content",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "dimension",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "current_pct",
+          "type": "int",
+          "has_default": true,
+          "default": -1
+        },
+        {
+          "name": "ideal_pct",
+          "type": "int",
+          "has_default": true,
+          "default": -1
+        },
+        {
+          "name": "likelihood",
+          "type": "int",
+          "has_default": true,
+          "default": 3
+        },
+        {
+          "name": "impact",
+          "type": "int",
+          "has_default": true,
+          "default": 4
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "run_bud_genius_doctor",
+      "module": "tools.lifeos_cognition",
+      "attr": "run_bud_genius_doctor",
+      "domain": "lifeos_cognition",
+      "doc": "Live capability, degradation, and Hard-Rail health scorecard for Bud_Genius 2.0 on MK-PC\n(inspired by LifeOS Doctor.ts + PulseHealth.ts). Never silently fakes missing capabilities;\nsupports explicitly declining optional tools (`action='decline'`) or restoring (`action='restore'`).\n\nArgs:\n    action: 'audit' (default), 'decline', 'restore', or 'json'.\n    capability: Optional capability ID when action is 'decline' or 'restore'.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "audit"
+        },
+        {
+          "name": "capability",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "scan_bud_genius_conflicts",
+      "module": "tools.lifeos_cognition",
+      "attr": "scan_bud_genius_conflicts",
+      "domain": "lifeos_cognition",
+      "doc": "Read-only conflict and invariant scanner (inspired by LifeOS ScanConflicts.ts).\nAudits workspace .agents/skills frontmatter & duplicate slugs, LOCAL_AND_WEB_TOOLS\nduplicates, GEMINI_PRO_SKILLS_REGISTRY integrity, Pure-Gemini compliance, and kernel hashes.\n\nArgs:\n    target: 'all' (default), 'skills', 'tools', or 'security'.",
+      "parameters": [
+        {
+          "name": "target",
+          "type": "str",
+          "has_default": true,
+          "default": "all"
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "manage_estate_threat_model",
+      "module": "tools.lifeos_cognition",
+      "attr": "manage_estate_threat_model",
+      "domain": "lifeos_cognition",
+      "doc": "Defensive threat modeling & scored risk register (1-5 Likelihood x 1-5 Impact) for Bud_Genius.\nMaps sensitive data assets, prompt-injection trust boundaries, and estate risks without\nactive exploitation or storing secret values.\n\nArgs:\n    action: 'audit' (full overview), 'data_map', 'injection_surfaces', 'register', or 'add_risk'.\n    scenario: Compromise scenario description (used for 'add_risk').\n    scope: Asset/trust boundary scope (e.g. 'agent_ingress', 'credentials', 'local_services', 'estate').\n    likelihood: 1-5 likelihood score.\n    impact: 1-5 impact score.\n    controls: Existing or planned defensive controls.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "audit"
+        },
+        {
+          "name": "scenario",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "scope",
+          "type": "str",
+          "has_default": true,
+          "default": "estate"
+        },
+        {
+          "name": "likelihood",
+          "type": "int",
+          "has_default": true,
+          "default": 3
+        },
+        {
+          "name": "impact",
+          "type": "int",
+          "has_default": true,
+          "default": 4
+        },
+        {
+          "name": "controls",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "execute_cognitive_framework",
+      "module": "tools.lifeos_cognition",
+      "attr": "execute_cognitive_framework",
+      "domain": "lifeos_cognition",
+      "doc": "Executes cherry-picked MIT-licensed LifeOS cognitive & analytical frameworks natively\non Bud_Genius's Pure-Gemini backbone under Hard-Rail Doctrine.\n\nArgs:\n    framework: One of 'first_principles', 'red_team', 'council', 'extract_wisdom', 'extract_alpha', 'root_cause_analysis', 'systems_thinking'.\n    subject: Topic, argument, incident description, local @filepath, or YouTube URL to analyze.\n    depth: 'quick', 'standard', or 'deep'.\n    alpha_count: Number of ranked net-new ideas when framework is 'extract_alpha' (default 12).",
+      "parameters": [
+        {
+          "name": "framework",
+          "type": "str",
+          "has_default": true,
+          "default": "first_principles"
+        },
+        {
+          "name": "subject",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "depth",
+          "type": "str",
+          "has_default": true,
+          "default": "standard"
+        },
+        {
+          "name": "alpha_count",
+          "type": "int",
+          "has_default": true,
+          "default": 12
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "quarantine_remove_asset",
+      "module": "tools.lifeos_cognition",
+      "attr": "quarantine_remove_asset",
+      "domain": "lifeos_cognition",
+      "doc": "Reversible asset removal (inspired by LifeOS Uninstall.ts): dry-runs by default\n(`apply=False`); when `apply=True`, moves the target into a timestamped quarantine folder\nunder %LOCALAPPDATA%\\BudGenius\\quarantine\\ instead of permanently deleting it.\nProtected Hard-Rail kernel files are strictly blocked.\n\nArgs:\n    target_path: File or directory path to quarantine.\n    apply: False for dry-run preview (default); True to execute the reversible move.",
+      "parameters": [
+        {
+          "name": "target_path",
+          "type": "str",
+          "has_default": false
+        },
+        {
+          "name": "apply",
+          "type": "bool",
+          "has_default": true,
+          "default": false
+        }
+      ],
+      "return_type": "str"
+    },
+    {
+      "name": "manage_herdr_workspace",
+      "module": "tools.lifeos_cognition",
+      "attr": "manage_herdr_workspace",
+      "domain": "lifeos_cognition",
+      "doc": "Opt-in Herdr (herdr.dev v0.9.5) terminal workspace reporter and Hard-Rail-gated pane controller.\nOperates as a zero-overhead no-op outside `HERDR_ENV=1` for agent reporting, and requires\n`HERDR_ENV=1` plus Hard-Rail clearance for any mutating pane action.\n\nArgs:\n    action: 'status', 'recommended_config', 'agents', 'panes', 'read_pane', 'report_state', 'release', 'split_pane', or 'run_command'.\n    pane_id: Target Herdr pane ID (defaults to current `HERDR_PANE_ID`).\n    direction: Split direction for 'split_pane' ('right', 'down', 'left', 'up').\n    command: Command text for 'run_command' (dry-runs unless `apply=True`).\n    lines: Number of recent output lines for 'read_pane' (1-500).\n    state: Agent state for 'report_state' ('working', 'idle', or 'blocked').\n    message: Optional status/block explanation for 'report_state'.\n    apply: Must be True to execute 'run_command'; False prints a dry-run preview.",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "str",
+          "has_default": true,
+          "default": "status"
+        },
+        {
+          "name": "pane_id",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "direction",
+          "type": "str",
+          "has_default": true,
+          "default": "right"
+        },
+        {
+          "name": "command",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "lines",
+          "type": "int",
+          "has_default": true,
+          "default": 50
+        },
+        {
+          "name": "state",
+          "type": "str",
+          "has_default": true,
+          "default": "idle"
+        },
+        {
+          "name": "message",
+          "type": "str",
+          "has_default": true,
+          "default": ""
+        },
+        {
+          "name": "apply",
+          "type": "bool",
+          "has_default": true,
+          "default": false
+        }
+      ],
+      "return_type": "str"
+    }
+  ]
+}

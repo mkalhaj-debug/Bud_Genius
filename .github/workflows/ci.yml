@@ -1,0 +1,86 @@
+name: Bud_Genius GEAR Certification CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
+
+jobs:
+  gear-certification:
+    name: Hard-Rail Kernel, Drift & 7-Suite Verification (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Bytecode compilation & DEF-02 protected kernel SHA-256 verification
+        shell: python
+        run: |
+          import os, py_compile, tempfile
+          from Bud_Genius_Engine import verify_kernel_integrity
+
+          excluded = {
+              ".git", ".venv", "venv", "env", "__pycache__", "node_modules",
+              "legacy_json_backup", "_ai_studio_py_copies", "complete_code_export",
+          }
+          py_files = []
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in excluded]
+              for fn in sorted(files):
+                  if fn.endswith(".py"):
+                      py_files.append(os.path.join(root, fn))
+          with tempfile.TemporaryDirectory() as tmp:
+              for idx, fp in enumerate(py_files):
+                  py_compile.compile(fp, cfile=os.path.join(tmp, f"c_{idx}.pyc"), doraise=True)
+
+          kernel = verify_kernel_integrity()
+          assert kernel.get("verified") is True, f"DEF-02 kernel verification failed: {kernel}"
+          print(f"Compiled {len(py_files)} Python modules; DEF-02 kernel verified=True")
+
+      - name: Spec-vs-code drift governance & zero-leak public export dry-run
+        env:
+          BUD_APPDATA_DIR: ${{ runner.temp }}/budgenius_appdata
+          BUD_GDRIVE_PARTITION_DIR: ${{ runner.temp }}/budgenius_gdrive_500gib
+        run: |
+          python -B scripts/run_drift_report.py --stdout
+          python -B scripts/export_public_repo.py --dry-run
+
+      - name: Run all 7 verification suites (-W error::ResourceWarning)
+        env:
+          BUD_APPDATA_DIR: ${{ runner.temp }}/budgenius_appdata
+          BUD_GDRIVE_PARTITION_DIR: ${{ runner.temp }}/budgenius_gdrive_500gib
+          BUD_TIER0_LOCAL_BACKGROUND: "0"
+        run: |
+          python -B -W error::ResourceWarning test_gear_eval_suite.py
+          python -B -W error::ResourceWarning test_bud_genius_100_final_polish.py
+          python -B -W error::ResourceWarning test_final_100_polish.py
+          python -B -W error::ResourceWarning test_sqlite_500gb_partition.py
+          python -B -W error::ResourceWarning test_herdr_bridge.py
+          python -B -W error::ResourceWarning test_lifeos_cherrypick.py
+          python -B -W error::ResourceWarning test_langgraph_agent.py

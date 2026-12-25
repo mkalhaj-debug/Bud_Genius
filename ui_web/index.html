@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Bud_Genius 2.0 • Lightweight Gemini Workspace</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Collapsible Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Workspace Navigation">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <span class="brand-glyph" aria-hidden="true">✦</span>
+          <h1 class="brand-title">Bud_Genius 2.0</h1>
+        </div>
+        <button id="btn-new-chat" type="button" class="btn-primary-full" aria-label="Start a new chat conversation">
+          + New Chat
+        </button>
+      </div>
+
+      <section class="sidebar-section" aria-labelledby="sync-card-heading">
+        <h2 id="sync-card-heading" class="section-heading">Continuity &amp; Storage</h2>
+        <div class="status-card">
+          <div class="status-card-row">
+            <span class="status-dot healthy" id="wal-dot" aria-hidden="true"></span>
+            <span id="project-continuity-text" class="status-card-title">Local SQLite WAL Active</span>
+          </div>
+          <p id="mobile-sync-detail" class="status-card-sub">Checking 500.00 GiB Drive partition &amp; mobile queue...</p>
+          <button id="btn-sidebar-sync" type="button" class="btn-ghost-sm" aria-label="Reconcile pending mobile and Google Drive updates">
+            ↻ Reconcile Mobile Sync
+          </button>
+        </div>
+      </section>
+
+      <section class="sidebar-section" aria-labelledby="quick-cmds-heading">
+        <h2 id="quick-cmds-heading" class="section-heading">Quick Slash Commands</h2>
+        <div class="chip-grid" role="group" aria-label="Quick slash command shortcuts">
+          <button type="button" class="slash-chip" data-command="/doctor" aria-label="Run /doctor capability audit">/doctor</button>
+          <button type="button" class="slash-chip" data-command="/sync" aria-label="Run /sync mobile Drive reconciliation">/sync</button>
+          <button type="button" class="slash-chip" data-command="query_gemini_skills list core capabilities" aria-label="Inspect active skills registry">/skills</button>
+          <button type="button" class="slash-chip" data-command="manage_telos_context status" aria-label="Inspect TELOS personal context">/telos</button>
+        </div>
+      </section>
+
+      <div class="sidebar-footer">
+        <div class="metric-meta">
+          <span id="registry-summary-lbl">102 MCP Tools • 102 Skills</span>
+        </div>
+        <button id="btn-open-settings-side" type="button" class="btn-secondary-full" aria-label="Open Settings and Diagnostics modal">
+          ⚙ Settings &amp; Diagnostics
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="workspace-main">
+      <!-- Top Status Pill Bar -->
+      <header class="topbar" aria-label="Runtime Telemetry Status Bar">
+        <div class="topbar-left">
+          <button id="btn-toggle-sidebar" type="button" class="icon-btn" aria-label="Toggle left navigation sidebar" aria-expanded="true">
+            ☰
+          </button>
+          <button id="pill-model" type="button" class="status-pill accent" aria-label="Active Gemini model, click to open settings">
+            Model: gemini-4-hydrogen
+          </button>
+          <span id="pill-adk" class="status-pill" role="status">ADK: adk</span>
+        </div>
+
+        <div class="topbar-right">
+          <span id="pill-drive" class="status-pill" role="status">Drive: 500.00 GiB Cap</span>
+          <span id="pill-mobile" class="status-pill" role="status">Mobile: Synced</span>
+          <span id="pill-kernel" class="status-pill healthy" role="status">DEF-02 Verified</span>
+          <button id="btn-open-settings-top" type="button" class="icon-btn" aria-label="Open Settings and Diagnostics">
+            ⚙
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Chat Stream -->
+      <main id="chat-stream" class="chat-stream" role="log" aria-live="polite" aria-label="Conversation transcript">
+        <section id="welcome-panel" class="welcome-panel" aria-labelledby="welcome-heading">
+          <h2 id="welcome-heading" class="welcome-title">Pure-Gemini Hard-Rail Engineering Shell</h2>
+          <p class="welcome-subtitle">
+            Lightweight Edge WebView2 interface backed by local WAL SQLite, 102 MCP tools, 102 externalized skills, and Tier-0/1/2/3 cost governance.
+          </p>
+          <div class="welcome-grid">
+            <button type="button" class="starter-card" data-prompt="/doctor" aria-label="Run live system and Hard-Rail capability doctor">
+              <span class="starter-tag">Diagnostics</span>
+              <span class="starter-heading">Live Capability &amp; Security Doctor</span>
+              <span class="starter-desc">Verify SHA-256 kernel integrity, ADK runtime mode, local WAL SQLite, and 500.00 GiB Drive status.</span>
+            </button>
+            <button type="button" class="starter-card" data-prompt="Audit workspace architecture using first principles" aria-label="Run first-principles architecture analysis">
+              <span class="starter-tag">Cognition</span>
+              <span class="starter-heading">First-Principles Reasoning</span>
+              <span class="starter-desc">Deconstruct complex engineering constraints into HARD laws, SOFT conventions, and ASSUMPTIONS.</span>
+            </button>
+            <button type="button" class="starter-card" data-prompt="Export a watertight 3D printable STL mounting bracket" aria-label="Generate a watertight 12-facet STL CAD solid">
+              <span class="starter-tag">CAD &amp; Fabrication</span>
+              <span class="starter-heading">3D Printable Manifold STL</span>
+              <span class="starter-desc">Synthesize a closed watertight STL solid and metric slicer profile (mm, °C).</span>
+            </button>
+            <button type="button" class="starter-card" data-prompt="/sync" aria-label="Reconcile offline Mobile Bridge Google Drive updates">
+              <span class="starter-tag">Continuity</span>
+              <span class="starter-heading">Mobile &amp; Drive Catch-Up</span>
+              <span class="starter-desc">Reconcile DEF-03-screened mobile sync envelopes into local SQLite WAL without Drive lock conflicts.</span>
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Composer -->
+      <footer class="composer-shell" aria-label="Message composer">
+        <div id="progress-bar-row" class="progress-row hidden" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="progress-stage-text">Routing directive...</span>
+          <span id="progress-elapsed-text" class="progress-elapsed">0 ms</span>
+        </div>
+
+        <div id="attachment-strip" class="attachment-strip hidden" aria-label="Attached local files"></div>
+
+        <form id="composer-form" class="composer-box">
+          <button id="btn-attach-file" type="button" class="btn-attach" aria-label="Attach a local non-secret file (@filepath)">
+            @ Attach
+          </button>
+          <label for="prompt-input" class="sr-only">Enter directive for Bud_Genius</label>
+          <textarea
+            id="prompt-input"
+            class="composer-textarea"
+            rows="1"
+            placeholder="Ask Bud_Genius, attach a local file (@Attach), or run /doctor (Enter to send, Shift+Enter for newline)..."
+            aria-label="Enter directive for Bud_Genius"
+          ></textarea>
+          <button id="btn-send" type="submit" class="btn-send" aria-label="Send directive">
+            Send ➤
+          </button>
+        </form>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Slide-Over Settings & Diagnostics Modal -->
+  <div id="settings-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="settings-modal-title" class="modal-title">Settings &amp; System Diagnostics</h2>
+        <button id="btn-close-settings" type="button" class="icon-btn" aria-label="Close Settings and Diagnostics modal">
+          ✕
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <form id="settings-form" class="settings-form">
+          <div class="field-group">
+            <label for="cfg-model" class="field-label">Active Gemini Model (Pinned Tiers)</label>
+            <select id="cfg-model" class="field-input" aria-label="Active Gemini Model">
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="cfg-adk-mode" class="field-label">Antigravity ADK Orchestration Mode</label>
+            <select id="cfg-adk-mode" class="field-input" aria-label="Antigravity ADK Orchestration Mode">
+              <option value="adk">adk — Native Upstream google.adk (Auto-Fallback Safe)</option>
+              <option value="adk-runner">adk-runner — Local Hard-Rail ADK Runner</option>
+            </select>
+          </div>
+
+          <div class="field-group checkbox-row">
+            <input id="cfg-tier0-ollama" type="checkbox" class="field-checkbox" checked>
+            <label for="cfg-tier0-ollama" class="field-label-inline">
+              Enable Tier-0 Local Ollama Background Routing ($0.00 cloud cost on non-tool background turns)
+            </label>
+          </div>
+
+          <div class="field-group">
+            <label for="cfg-api-key" class="field-label">Gemini API Key (Write-Only • Stored Owner-Only in .env)</label>
+            <input
+              id="cfg-api-key"
+              type="password"
+              class="field-input"
+              autocomplete="off"
+              placeholder="Paste GEMINI_API_KEY to update (leave blank to keep current)"
+              aria-label="Gemini API Key"
+            >
+          </div>
+
+          <div class="field-group">
+            <label for="cfg-output-root" class="field-label">Default Tool Output Directory (Metric Artifacts)</label>
+            <input id="cfg-output-root" type="text" class="field-input" aria-label="Default Tool Output Directory">
+          </div>
+
+          <div class="field-group">
+            <label for="cfg-drive-dir" class="field-label">500.00 GiB Google Drive Snapshot Partition Path</label>
+            <input id="cfg-drive-dir" type="text" class="field-input" aria-label="500.00 GiB Google Drive Snapshot Partition Path">
+          </div>
+
+          <div class="modal-actions">
+            <button id="btn-save-settings" type="submit" class="btn-save" aria-label="Save configuration changes">
+              Save Configuration
+            </button>
+            <span id="settings-save-feedback" class="save-feedback" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <section class="diagnostics-box" aria-labelledby="doctor-section-title">
+          <div class="diagnostics-header">
+            <h3 id="doctor-section-title" class="section-heading">Live Capability &amp; Security Doctor</h3>
+            <button id="btn-run-doctor" type="button" class="btn-ghost-sm" aria-label="Execute live Bud_Genius Doctor check">
+              ▶ Run Doctor
+            </button>
+          </div>
+          <pre id="doctor-output" class="doctor-pre">Click "Run Doctor" to inspect kernel SHA-256 seals, ADK mode, Pure-Gemini compliance, and 500.00 GiB Drive telemetry.</pre>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

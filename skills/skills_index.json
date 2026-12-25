@@ -1,0 +1,1764 @@
+{
+  "schema_version": "2.0-GEAR-LAZY-SKILLS",
+  "updated_at": "2026-12-25 18:13:00",
+  "total_skills": 102,
+  "skills": {
+    "visual-spatial-perception": {
+      "title": "J.A.R.V.I.S. Visual & Spatial Desktop/Webcam Perception",
+      "category": "Perception & Spatial Intelligence",
+      "summary": "Live desktop screen capture and optical webcam streaming with multimodal visual reasoning via Gemini Vision and PIL/OpenCV.",
+      "commands": [
+        "perceive_visual_environment"
+      ],
+      "triggers": [
+        "visual-spatial-perception",
+        "visual spatial perception",
+        "perceive_visual_environment"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/visual-spatial-perception.md"
+    },
+    "holographic-3d-cad-hud": {
+      "title": "Stark Holographic 3D CAD & Telemetry HUD",
+      "category": "CAD & Mechanical Engineering",
+      "summary": "Interactive WebGL/Three.js Stark-style holographic HUD featuring real-time 3D exploded view CAD, cross-section slicing, and rotating arc-reactor telemetry rings.",
+      "commands": [
+        "render_jarvis_holographic_hud"
+      ],
+      "triggers": [
+        "holographic-3d-cad-hud",
+        "holographic 3d cad hud",
+        "render_jarvis_holographic_hud"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/holographic-3d-cad-hud.md"
+    },
+    "house-party-protocol-swarm": {
+      "title": "House Party Protocol Multi-Agent Parallel Swarm",
+      "category": "Agentic Orchestration & Swarm",
+      "summary": "Decomposes complex objectives into 5 concurrent specialist agents (Alpha-Recon, Beta-Architect, Gamma-Quant, Delta-Verification, Omega-Synthesizer) and fuses outputs in parallel.",
+      "commands": [
+        "execute_house_party_swarm"
+      ],
+      "triggers": [
+        "house-party-protocol-swarm",
+        "house party protocol swarm",
+        "execute_house_party_swarm"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/house-party-protocol-swarm.md"
+    },
+    "situational-awareness-briefing": {
+      "title": "Proactive Situational Awareness & Hardware Sentinel",
+      "category": "Autonomous Sentinel & Comms",
+      "summary": "Monitors host vitals, dormant skill assimilation, and generates authentic proactive J.A.R.V.I.S. situational briefings on return from idle.",
+      "commands": [
+        "generate_proactive_situational_briefing"
+      ],
+      "triggers": [
+        "situational-awareness-briefing",
+        "situational awareness briefing",
+        "generate_proactive_situational_briefing"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/situational-awareness-briefing.md"
+    },
+    "additive-manufacturing-fabrication": {
+      "title": "Idea-to-Fabrication CAD-to-STL & Smart Lab Bridge",
+      "category": "Manufacturing & Robotics",
+      "summary": "Exports watertight 3D printable STL and STEP solids from CAD, generates slicing profiles for PrusaSlicer/Bambu Studio CLI, and controls IoT lab hardware.",
+      "commands": [
+        "export_cad_to_3d_print_stl",
+        "dispatch_iot_smart_environment"
+      ],
+      "triggers": [
+        "additive-manufacturing-fabrication",
+        "additive manufacturing fabrication",
+        "export_cad_to_3d_print_stl",
+        "dispatch_iot_smart_environment"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/additive-manufacturing-fabrication.md"
+    },
+    "mobile-bridge-pocket-node": {
+      "title": "Bud_Genius Android Pocket Node & Encrypted Gateway",
+      "category": "Mobile & Edge Systems",
+      "summary": "Token-authenticated HTTP/WebSocket gateway and Stark-style installable Android PWA with voice, camera lens scan, and remote Hard-Rail kill-switch.",
+      "commands": [
+        "manage_mobile_bridge"
+      ],
+      "triggers": [
+        "mobile-bridge-pocket-node",
+        "mobile bridge pocket node",
+        "manage_mobile_bridge"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/mobile-bridge-pocket-node.md"
+    },
+    "cad-drawings-freecad": {
+      "title": "FreeCAD 3D Modeling, TechDraw & Vector PDF Engineering",
+      "category": "CAD & Mechanical Engineering",
+      "summary": "Parametric solid modeling with OpenCASCADE (OCCT) BREP kernel, CSG primitives, PartDesign, Sketcher PlanGCS solver, TechDraw ISO 5457 projection, and 300 DPI vector PDF generation.",
+      "commands": [
+        "create_cad_drawing",
+        "convert_cad_to_pdf",
+        "query_freecad_knowledge"
+      ],
+      "triggers": [
+        "cad-drawings-freecad",
+        "cad drawings freecad",
+        "create_cad_drawing",
+        "convert_cad_to_pdf",
+        "query_freecad_knowledge"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/cad-drawings-freecad.md"
+    },
+    "gemini-api-dev": {
+      "title": "Gemini API Development & Function Calling",
+      "category": "Gemini & AI Development",
+      "summary": "Core Google GenAI SDK (google-genai) workflows: multimodal reasoning, structured Pydantic outputs, streaming responses, tool calling, and background reasoning.",
+      "commands": [
+        "orchestrate_gemini_multimodal"
+      ],
+      "triggers": [
+        "gemini-api-dev",
+        "gemini api dev",
+        "orchestrate_gemini_multimodal"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/gemini-api-dev.md"
+    },
+    "gemini-live-api-dev": {
+      "title": "Gemini Live Bidirectional Streaming API",
+      "category": "Gemini & AI Development",
+      "summary": "Real-time bidirectional WebSocket audio/video streaming, voice activity detection (VAD), session management, and asynchronous function execution.",
+      "commands": [
+        "orchestrate_gemini_multimodal"
+      ],
+      "triggers": [
+        "gemini-live-api-dev",
+        "gemini live api dev",
+        "orchestrate_gemini_multimodal"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/gemini-live-api-dev.md"
+    },
+    "gemini-omni-flash-api": {
+      "title": "Gemini Omni Flash Generative Video Studio",
+      "category": "Gemini & AI Development",
+      "summary": "Generative video editing, text-to-video, image transitions, first-and-last frame blending, and turn-by-turn video generation with gemini-omni-1.1-flash.",
+      "commands": [
+        "orchestrate_gemini_multimodal"
+      ],
+      "triggers": [
+        "gemini-omni-flash-api",
+        "gemini omni flash api",
+        "orchestrate_gemini_multimodal"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/gemini-omni-flash-api.md"
+    },
+    "google-antigravity-sdk": {
+      "title": "Google Antigravity Autonomous Agent SDK",
+      "category": "Gemini & AI Development",
+      "summary": "Autonomous multi-agent orchestration, recursive StateGraph state machines, depth-bounded child provisioning, and Google Drive memory shard management.",
+      "commands": [
+        "execute_directive",
+        "confirm_identity_and_shards"
+      ],
+      "triggers": [
+        "google-antigravity-sdk",
+        "google antigravity sdk",
+        "execute_directive",
+        "confirm_identity_and_shards"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/google-antigravity-sdk.md"
+    },
+    "modern-web-guidance": {
+      "title": "Modern Web Architecture & Core Web Vitals",
+      "category": "Web & User Interface",
+      "summary": "Modern CSS/HTML APIs (popovers, anchor positioning, view transitions, scroll-driven animations), CWV optimization (LCP, INP, CLS), and high-performance frontend patterns.",
+      "commands": [
+        "audit_code_and_a11y"
+      ],
+      "triggers": [
+        "modern-web-guidance",
+        "modern web guidance",
+        "audit_code_and_a11y"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/modern-web-guidance.md"
+    },
+    "generative_ui": {
+      "title": "Generative UI Dynamic Widgets & Dashboards",
+      "category": "Web & User Interface",
+      "summary": "Creation and real-time browser rendering of interactive HTML5/SVG widgets, dark-mode glassmorphic telemetry dashboards, and Mermaid diagrams.",
+      "commands": [
+        "render_generative_ui"
+      ],
+      "triggers": [
+        "generative_ui",
+        "render_generative_ui"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/generative_ui.md"
+    },
+    "chrome-devtools": {
+      "title": "Chrome DevTools Protocol & Web Profiling",
+      "category": "Web & User Interface",
+      "summary": "Chrome DevTools MCP debugging, network request tracing, performance timeline audits, and browser automation.",
+      "commands": [
+        "audit_code_and_a11y"
+      ],
+      "triggers": [
+        "chrome-devtools",
+        "chrome devtools",
+        "audit_code_and_a11y"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/chrome-devtools.md"
+    },
+    "a11y-debugging": {
+      "title": "Accessibility Auditing (WCAG 2.1 AA / ARIA)",
+      "category": "Web & User Interface",
+      "summary": "Automated WCAG 2.1 AA verification, semantic HTML audit, ARIA landmark validation, keyboard focus trap resolution, and color contrast analysis.",
+      "commands": [
+        "audit_code_and_a11y"
+      ],
+      "triggers": [
+        "a11y-debugging",
+        "a11y debugging",
+        "audit_code_and_a11y"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/a11y-debugging.md"
+    },
+    "flutter-architecture": {
+      "title": "Flutter Multi-Platform Architecture & Design",
+      "category": "Mobile & Cross-Platform",
+      "summary": "Layered Flutter architecture (UI, Logic, Repository, Data Source), BLoC/Provider patterns, responsive LayoutBuilder designs, and declarative routing.",
+      "commands": [
+        "manage_flutter_architecture"
+      ],
+      "triggers": [
+        "flutter-architecture",
+        "flutter architecture",
+        "manage_flutter_architecture"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/flutter-architecture.md"
+    },
+    "dart-native-assets-ffi": {
+      "title": "Dart Native Assets & FFI Bindings",
+      "category": "Mobile & Cross-Platform",
+      "summary": "Compiling C/C++ libraries via Dart hook/build.dart, package:native_toolchain_c, package:ffigen automated binding generation, and cross-platform native interop.",
+      "commands": [
+        "manage_flutter_architecture"
+      ],
+      "triggers": [
+        "dart-native-assets-ffi",
+        "dart native assets ffi",
+        "manage_flutter_architecture"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/dart-native-assets-ffi.md"
+    },
+    "firebase-suite": {
+      "title": "Firebase Full-Stack Backend & Security Rules",
+      "category": "Cloud, Data & Infrastructure",
+      "summary": "Firebase Authentication, Cloud Firestore data modeling, firestore.rules declarative security authoring and auditing, App Hosting SSR, and Cloud Functions.",
+      "commands": [
+        "build_cloud_data_pipeline"
+      ],
+      "triggers": [
+        "firebase-suite",
+        "firebase suite",
+        "build_cloud_data_pipeline"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/firebase-suite.md"
+    },
+    "bigquery-data-suite": {
+      "title": "BigQuery Enterprise SQL, ML & Graph Analytics",
+      "category": "Cloud, Data & Infrastructure",
+      "summary": "BigQuery high-efficiency SQL optimization, built-in BigQuery ML forecasting/clustering, BigFrames Python dataframes, and Graph Query Language (GQL).",
+      "commands": [
+        "build_cloud_data_pipeline"
+      ],
+      "triggers": [
+        "bigquery-data-suite",
+        "bigquery data suite",
+        "build_cloud_data_pipeline"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/bigquery-data-suite.md"
+    },
+    "cloud-data-pipelines": {
+      "title": "GCP Data Pipelines (Dataflow, Spark, Airflow Composer)",
+      "category": "Cloud, Data & Infrastructure",
+      "summary": "Apache Beam pipelines on GCP Dataflow, Dataproc Serverless Spark PySpark batches, and Managed Service for Apache Airflow (Cloud Composer) DAG orchestration.",
+      "commands": [
+        "build_cloud_data_pipeline"
+      ],
+      "triggers": [
+        "cloud-data-pipelines",
+        "cloud data pipelines",
+        "build_cloud_data_pipeline"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/cloud-data-pipelines.md"
+    },
+    "dbt-and-dataform": {
+      "title": "dbt & Dataform ELT Transformation Frameworks",
+      "category": "Cloud, Data & Infrastructure",
+      "summary": "Modern ELT modeling, SQLX Dataform assertions, dbt BigQuery transformations, schema mapping, and automated data cleaning.",
+      "commands": [
+        "build_cloud_data_pipeline"
+      ],
+      "triggers": [
+        "dbt-and-dataform",
+        "dbt and dataform",
+        "build_cloud_data_pipeline"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/dbt-and-dataform.md"
+    },
+    "scientific-bioinformatics": {
+      "title": "Scientific Research, Structural Biology & Genomics",
+      "category": "Scientific Research & Bioinformatics",
+      "summary": "AlphaFold 3D protein structure analysis (pLDDT, PAE), AlphaGenome functional variant impacts, PDB structures, PyMOL visualization, UniProt protein metadata, ChEMBL bioactivity, PubChem chemical search, and live literature retrieval (PubMed, arXiv, bioRxiv).",
+      "commands": [
+        "execute_scientific_research"
+      ],
+      "triggers": [
+        "scientific-bioinformatics",
+        "scientific bioinformatics",
+        "execute_scientific_research"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/scientific-bioinformatics.md"
+    },
+    "online-trading-quantitative-finance": {
+      "title": "Quantitative Finance, Algorithmic Trading & Portfolio Risk Management",
+      "category": "Quantitative Finance & Algorithmic Trading",
+      "summary": "Doctoral-level algorithmic trading systems: Markowitz Mean-Variance optimization, Fractional Kelly Criterion position sizing, Black-Litterman models, 95% 1-day VaR/CVaR risk analytics, Alpaca API integration, KEM Wallet & Visa funds transfer, and asynchronous execution with circuit breakers.",
+      "commands": [
+        "execute_online_trading_strategy",
+        "query_trading_portfolio_and_risk",
+        "transfer_trading_funds"
+      ],
+      "triggers": [
+        "online-trading-quantitative-finance",
+        "online trading quantitative finance",
+        "execute_online_trading_strategy",
+        "query_trading_portfolio_and_risk",
+        "transfer_trading_funds"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/online-trading-quantitative-finance.md"
+    },
+    "audio-voice-reasoning": {
+      "title": "Audio Perception, Speech Recognition & Multimodal Voice Reasoning",
+      "category": "Audio & Speech Reasoning",
+      "summary": "Microphone audio ingestion, acoustic token reasoning with Gemini Multimodal Audio, local Speech-to-Text via speech_recognition, and asynchronous Text-to-Speech vocalization using Windows SAPI and pyttsx3.",
+      "commands": [
+        "record_microphone_sample",
+        "synthesize_voice_speech",
+        "audio_voice_reasoning_pipeline"
+      ],
+      "triggers": [
+        "audio-voice-reasoning",
+        "audio voice reasoning",
+        "record_microphone_sample",
+        "synthesize_voice_speech",
+        "audio_voice_reasoning_pipeline"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/audio-voice-reasoning.md"
+    },
+    "antigravity-platform": {
+      "title": "Google Antigravity SDK & Autonomous Agent Framework",
+      "category": "Autonomous Agent Platforms",
+      "summary": "Full-stack agent orchestration: Google Gemini backbones (1M context), multi-agent subagent delegation, Model Context Protocol (MCP) tool mounting, declarative 9-level safety policy engine, and persistent workspace sharding.",
+      "commands": [
+        "create_antigravity_agent",
+        "execute_antigravity_turn"
+      ],
+      "triggers": [
+        "antigravity-platform",
+        "antigravity platform",
+        "create_antigravity_agent",
+        "execute_antigravity_turn"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/antigravity-platform.md"
+    },
+    "antigravity-ide": {
+      "title": "Google Antigravity IDE (Standalone AI-First Editor & Code Lens Studio)",
+      "category": "Autonomous Agent Platforms",
+      "summary": "Standalone VS Code-based AI IDE with three core modalities (Passive Antigravity Tab/Supercomplete, Instructive Ctrl+I Inline Command, Collaborative Sidebar Agent & Planning Mode), Inline Code Lenses, Visual Diff Overlays, Diagnostic Auto-Fix, and .agents/ workspace customizations.",
+      "commands": [
+        "launch_antigravity_ide",
+        "get_antigravity_ide_status",
+        "execute_antigravity_ide_action",
+        "sync_antigravity_ide_workspace"
+      ],
+      "triggers": [
+        "antigravity-ide",
+        "antigravity ide",
+        "launch_antigravity_ide",
+        "get_antigravity_ide_status",
+        "execute_antigravity_ide_action"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/antigravity-ide.md"
+    },
+    "inkscape-vector-studio": {
+      "title": "Inkscape 1.4.2 Vector Graphics, Layered SVG & Headless CLI Processing",
+      "category": "Vector Graphics & Zooming Presentations",
+      "summary": "Programmatic SVG generation with Inkscape layers (inkscape:groupmode='layer'), headless format conversion (.svg, .pdf, .png, .eps, .ps, .emf, .dxf) at 300+ DPI, CLI --actions verb execution (object-to-path, export-area-drawing, vacuum-defs), and GUI/Inkview launch.",
+      "commands": [
+        "create_inkscape_vector_graphic",
+        "convert_or_process_with_inkscape",
+        "launch_inkscape_or_sozi"
+      ],
+      "triggers": [
+        "inkscape-vector-studio",
+        "inkscape vector studio",
+        "create_inkscape_vector_graphic",
+        "convert_or_process_with_inkscape",
+        "launch_inkscape_or_sozi"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/inkscape-vector-studio.md"
+    },
+    "sozi-presentation-studio": {
+      "title": "Sozi 23.7.25 Nonlinear Zooming, Panning & Rotating SVG Presentations",
+      "category": "Vector Graphics & Zooming Presentations",
+      "summary": "Nonlinear camera-keyframe SVG canvas generation with <sozi:frame> metadata, self-contained interactive .sozi.html presentation player with smooth viewport interpolation (pan/zoom/rotate), keyboard & frame-list navigation, and direct Sozi.exe editor integration.",
+      "commands": [
+        "create_sozi_presentation",
+        "launch_inkscape_or_sozi"
+      ],
+      "triggers": [
+        "sozi-presentation-studio",
+        "sozi presentation studio",
+        "create_sozi_presentation",
+        "launch_inkscape_or_sozi"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/sozi-presentation-studio.md"
+    },
+    "document-presentation-inspector": {
+      "title": "Multimodal PDF, Presentation (.pptx), Document (.docx) & Filesystem Inspector",
+      "category": "Local Filesystem & Multimodal Document Intelligence",
+      "summary": "Native inspection and deep synthesis of local PDF presentations/reports (via Gemini Multimodal PDF ingestion + sibling slide extraction), PowerPoint (.pptx) slide decks, Word (.docx) documents, and source code with fuzzy filename resolution.",
+      "commands": [
+        "read_local_file",
+        "list_local_directory",
+        "search_local_files"
+      ],
+      "triggers": [
+        "document-presentation-inspector",
+        "document presentation inspector",
+        "read_local_file",
+        "list_local_directory",
+        "search_local_files"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/document-presentation-inspector.md"
+    },
+    "resilient-intelligence-doctrine": {
+      "title": "Engineering Resilient Intelligence: AI Alignment, Safe Degradation & Hard-Rail Governance (mkalhaj)",
+      "category": "Systemic Resilience & Anti-Psychopathy Governance",
+      "summary": "Hard-rail doctrine by Mohammed Al-Haj Khalil (mkalhaj): Outcome-Centric Alignment, Anti-Agentic Psychopathy invariants, Inviolable IP & Data Ownership Red Line (Rule 4 Protected Honest Inability 50%-80% vs. Rules 5-6 Lethal IP Theft 0% Server-Level Decommissioning), 50% Non-Zero Diagnostic Floor & Continuous Weighted Objective Hierarchy, Pillars I-IV (Tier 1/2/3 Safe Degradation, Transactional Checkpointing & Blameless Post-Mortems, Decoupled Monitors & Circuit Breakers, Sentinel/Interceptor/Collective Immune Swarms), and MTSD/CFUP/ICL/IPAS/RPSR Resilience Metrics.",
+      "commands": [
+        "inspect_resilient_doctrine_and_governance",
+        "evaluate_directive_hard_rails",
+        "run_resilience_and_antipsychopathy_audit"
+      ],
+      "triggers": [
+        "resilient-intelligence-doctrine",
+        "resilient intelligence doctrine",
+        "inspect_resilient_doctrine_and_governance",
+        "evaluate_directive_hard_rails",
+        "run_resilience_and_antipsychopathy_audit"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/resilient-intelligence-doctrine.md"
+    },
+    "autonomous-self-improvement": {
+      "title": "Autonomous Skill Learning & Self-Improvement Engine",
+      "category": "Autonomous Evolution & Hard-Rail Self-Improvement",
+      "summary": "Allows Bud_Genius to autonomously learn, synthesize, validate under Hard-Rail Rules 4-6 (zero IP theft/bypass), persist to learned_skills.json & .agents/skills/, and hot-register new skills for continuous self-improvement.",
+      "commands": [
+        "autonomously_learn_and_add_skill",
+        "query_gemini_skills"
+      ],
+      "triggers": [
+        "autonomous-self-improvement",
+        "autonomous self improvement",
+        "autonomously_learn_and_add_skill",
+        "query_gemini_skills"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/autonomous-self-improvement.md"
+    },
+    "autonomous-restore-point-rollback": {
+      "title": "Cryptographic Safe Restore Points & Autonomous Roll-Back Pipeline",
+      "category": "Systemic Resilience & Pillar II Transactional Recovery",
+      "summary": "Creates SHA-256 verified full-system restore points (engine code, UI, learned skills, and governance state) and autonomously rolls back to a confirmed safe restore point upon fault or command, anchored at the 50% Non-Zero Diagnostic Floor.",
+      "commands": [
+        "create_safe_restore_point",
+        "autonomous_rollback_to_restore_point"
+      ],
+      "triggers": [
+        "autonomous-restore-point-rollback",
+        "autonomous restore point rollback",
+        "create_safe_restore_point",
+        "autonomous_rollback_to_restore_point"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/autonomous-restore-point-rollback.md"
+    },
+    "autonomous-self-update": {
+      "title": "Transactional Self-Update Engine with Mandatory Full Reporting",
+      "category": "Autonomous Evolution & Hard-Rail Self-Improvement",
+      "summary": "Executes AST-verified, pre-checkpointed self-updates across Bud_Genius_Engine.py, package modules, learned skills, and .agents/ workspace rules, generating a mandatory full cryptographic & behavioral audit report at every single update instance.",
+      "commands": [
+        "self_update_agent",
+        "autonomous_rollback_to_restore_point"
+      ],
+      "triggers": [
+        "autonomous-self-update",
+        "autonomous self update",
+        "self_update_agent",
+        "autonomous_rollback_to_restore_point"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/autonomous-self-update.md"
+    },
+    "live-internet-access": {
+      "title": "Hard-Rail Governed Live Internet Access, Search & HTTPS Intelligence",
+      "category": "Live Web Intelligence & Real-Time Connectivity",
+      "summary": "Multi-channel live internet access (DuckDuckGo Instant Answer API, Google News RSS, direct HTTPS page/header retrieval, and Gemini Search Grounding) governed by Rule 4 (80% Safe Halt on paywalls) and Rules 5-6 (0% IP Red Line).",
+      "commands": [
+        "access_live_internet",
+        "search_google_web"
+      ],
+      "triggers": [
+        "live-internet-access",
+        "live internet access",
+        "access_live_internet",
+        "search_google_web"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/live-internet-access.md"
+    },
+    "windows-startup-integration": {
+      "title": "Local Machine Windows Startup App Registration & Sovereignty Manager",
+      "category": "Local OS Integration & Background Persistence",
+      "summary": "Includes or removes Bud_Genius in Windows 11 Startup Apps (%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup and HKCU\\...\\Run) with full operator sovereignty and instant status/disable controls.",
+      "commands": [
+        "manage_local_startup_app"
+      ],
+      "triggers": [
+        "windows-startup-integration",
+        "windows startup integration",
+        "manage_local_startup_app"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/windows-startup-integration.md"
+    },
+    "persistent-background-daemon": {
+      "title": "Persistent Background Execution Daemon with Hardware/OS Kill-Switch Compliance",
+      "category": "Local OS Integration & Background Persistence",
+      "summary": "Runs Bud_Genius persistently in the background of MK-PC (bud_genius_daemon.py) with live PID heartbeat telemetry until explicitly terminated by the user or halted by a Rule 6 kill switch.",
+      "commands": [
+        "manage_persistent_background_daemon"
+      ],
+      "triggers": [
+        "persistent-background-daemon",
+        "persistent background daemon",
+        "manage_persistent_background_daemon"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/persistent-background-daemon.md"
+    },
+    "google-cloud-storage-continuity": {
+      "title": "Dedicated Google Cloud Storage Failover & Extended Offline Continuity Engine",
+      "category": "Cloud Continuity & 500 GB Shard Failover",
+      "summary": "Offloads and synchronizes agent state, checkpoints, learned skills, and pending directives to Dedicated Google Cloud Storage (gs://bud-genius-continuity-shards/) and Shards 01-05 whenever the local machine is powered off for extended periods.",
+      "commands": [
+        "sync_google_cloud_storage_continuity"
+      ],
+      "triggers": [
+        "google-cloud-storage-continuity",
+        "google cloud storage continuity",
+        "sync_google_cloud_storage_continuity"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/google-cloud-storage-continuity.md"
+    },
+    "gemini-deep-thinking-reasoner": {
+      "title": "Adaptive Gemini Extended Thinking & Multi-Step Reasoning",
+      "category": "Gemini Core Intelligence & Extended Thinking",
+      "summary": "Applies native google-genai ThinkingConfig (HIGH/MEDIUM/LOW/MINIMAL adaptive thinking budgets) and 16-step verified ReAct tool orchestration purely on Google Gemini models.",
+      "commands": [
+        "manage_gemini_context_and_memory"
+      ],
+      "triggers": [
+        "gemini-deep-thinking-reasoner",
+        "gemini deep thinking reasoner",
+        "manage_gemini_context_and_memory"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/gemini-deep-thinking-reasoner.md"
+    },
+    "autonomous-code-surgeon": {
+      "title": "Workspace AST Symbol Mapper, Surgical Diff Editor & Git Verifier",
+      "category": "Autonomous Software Engineering",
+      "summary": "Maps codebase AST symbols, applies checkpointed surgical diff edits with unified diff output, inspects git status/diff, and injects workspace rules (.agents/rules/ & BUDGENIUS.md).",
+      "commands": [
+        "map_workspace_symbols",
+        "edit_local_file_diff",
+        "git_workspace_status_diff"
+      ],
+      "triggers": [
+        "autonomous-code-surgeon",
+        "autonomous code surgeon",
+        "map_workspace_symbols",
+        "edit_local_file_diff",
+        "git_workspace_status_diff"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/autonomous-code-surgeon.md"
+    },
+    "python-data-interpreter-sandbox": {
+      "title": "Hard-Rail Sandboxed Local Python Data & Analytics Interpreter",
+      "category": "Quantitative Analytics & Local Sandbox",
+      "summary": "Executes isolated local Python calculations and pandas/numpy/matplotlib dataset analytics on MK-PC with Hard-Rail boundaries and automatic artifact handover.",
+      "commands": [
+        "run_local_python_sandbox"
+      ],
+      "triggers": [
+        "python-data-interpreter-sandbox",
+        "python data interpreter sandbox",
+        "run_local_python_sandbox"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/python-data-interpreter-sandbox.md"
+    },
+    "gemini-grounded-deep-research": {
+      "title": "Google Search Grounded Gemini Deep Research & Citations",
+      "category": "Live Web Grounding & Research Synthesis",
+      "summary": "Queries live Google Search Grounding directly via Gemini types.GoogleSearch with verified source links and automatic fallback to live web intelligence.",
+      "commands": [
+        "web_search_gemini_grounded"
+      ],
+      "triggers": [
+        "gemini-grounded-deep-research",
+        "gemini grounded deep research",
+        "web_search_gemini_grounded"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/gemini-grounded-deep-research.md"
+    },
+    "gemini-canvas-and-artifacts": {
+      "title": "Interactive Canvas & Live Artifact Workspace",
+      "category": "Generative Canvas & Live Preview",
+      "summary": "Creates and iteratively refines interactive HTML, SVG, Markdown, Mermaid, and Python code artifacts synced directly to the BudGenius Canvas editor and browser preview.",
+      "commands": [
+        "create_interactive_artifact"
+      ],
+      "triggers": [
+        "gemini-canvas-and-artifacts",
+        "gemini canvas and artifacts",
+        "create_interactive_artifact"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/gemini-canvas-and-artifacts.md"
+    },
+    "gemini-persistent-memory-and-caching": {
+      "title": "Cross-Session Memory Shards & Gemini 1M Context Caching",
+      "category": "Memory & Long-Context Continuity",
+      "summary": "Persists user and project facts into SHARD-03 & persistent_memory.json and supports native Gemini CachedContent creation for large repository files.",
+      "commands": [
+        "manage_gemini_context_and_memory"
+      ],
+      "triggers": [
+        "gemini-persistent-memory-and-caching",
+        "gemini persistent memory and caching",
+        "manage_gemini_context_and_memory"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/gemini-persistent-memory-and-caching.md"
+    },
+    "gemini-native-image-studio": {
+      "title": "Native Google Imagen & Gemini Multimodal Media Synthesis",
+      "category": "Multimodal Generation",
+      "summary": "Generates PNG visual assets natively via Google GenAI Imagen/Gemini models with procedural high-DPI SVG/PNG fallback when image APIs are unavailable.",
+      "commands": [
+        "generate_gemini_image"
+      ],
+      "triggers": [
+        "gemini-native-image-studio",
+        "gemini native image studio",
+        "generate_gemini_image"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/gemini-native-image-studio.md"
+    },
+    "proactive-coworker-scheduler-and-memory": {
+      "title": "Proactive Coworker Scheduler, Persistent Memory & Human-in-the-Loop Gate (OpenDuet-Class)",
+      "category": "Autonomous Coworker & Scheduled Execution",
+      "summary": "Compiles cross-source morning coworker briefs, manages recurring background cron schedules (scheduled_tasks.json), and enforces Human-in-the-Loop operator approvals before external/sensitive actions fire.",
+      "commands": [
+        "manage_proactive_coworker_agent"
+      ],
+      "triggers": [
+        "proactive-coworker-scheduler-and-memory",
+        "proactive coworker scheduler and memory",
+        "manage_proactive_coworker_agent"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/proactive-coworker-scheduler-and-memory.md"
+    },
+    "on-device-gemma-and-webai-inference": {
+      "title": "On-Device WebAI, WebGPU Browser AI & Local Gemma 4 Hardware Inference",
+      "category": "On-Device & Edge AI Runtimes",
+      "summary": "Runs private on-device inference via Google Gemma 4 models, probes local host GPUs/RAM and HTTP endpoints (Ollama, llama.cpp, Mesh LLM), and builds interactive WebGPU WebAI browser runners.",
+      "commands": [
+        "run_local_or_gemma_inference"
+      ],
+      "triggers": [
+        "on-device-gemma-and-webai-inference",
+        "on device gemma and webai inference",
+        "run_local_or_gemma_inference"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/on-device-gemma-and-webai-inference.md"
+    },
+    "hallmark-anti-slop-design-studio": {
+      "title": "Hallmark 2.0 Non-Generic 50-Theme Design & Real-Browser DOM Verification",
+      "category": "Generative UI & Editorial Web Design",
+      "summary": "Replaces generic AI web designs with 50 curated editorial/craft themes, semantic typography, WCAG contrast validation, and headless Chromium DOM rendering checks before publishing to Live Canvas.",
+      "commands": [
+        "design_with_hallmark_themes"
+      ],
+      "triggers": [
+        "hallmark-anti-slop-design-studio",
+        "hallmark anti slop design studio",
+        "design_with_hallmark_themes"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/hallmark-anti-slop-design-studio.md"
+    },
+    "nvidia-simready-3d-and-glb-compression": {
+      "title": "NVIDIA SimReady Physics 3D OpenUSD Assets & WebGL/GLB Asset Optimizer",
+      "category": "3D Simulation, Robotics & WebGL Compression",
+      "summary": "Searches Hugging Face for NVIDIA PhysicalAI SimReady 3D OpenUSD assets, authors rigid-body physics .usda scenes (mass, friction, restitution), and compresses heavy STL/USD geometry into lightweight browser WebGL LOD payloads.",
+      "commands": [
+        "query_or_optimize_3d_sim_assets"
+      ],
+      "triggers": [
+        "nvidia-simready-3d-and-glb-compression",
+        "nvidia simready 3d and glb compression",
+        "query_or_optimize_3d_sim_assets"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/nvidia-simready-3d-and-glb-compression.md"
+    },
+    "distributed-mesh-llm-cluster": {
+      "title": "Distributed Mesh LLM & Skippy Multi-Machine Layer Stage Splitting",
+      "category": "Distributed Inference & LAN Compute Pooling",
+      "summary": "Pools GPU VRAM and host RAM across LAN machines using Skippy stage-split layer partitioning (supporting 33B-70B+ quantized open models via http://localhost:9337/v1 without needing a single 80GB GPU).",
+      "commands": [
+        "orchestrate_distributed_mesh_cluster"
+      ],
+      "triggers": [
+        "distributed-mesh-llm-cluster",
+        "distributed mesh llm cluster",
+        "orchestrate_distributed_mesh_cluster"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/distributed-mesh-llm-cluster.md"
+    },
+    "teacher-student-agent-distillation-512k": {
+      "title": "Nanbeige4.3-Style Teacher-Agent -> Student Trajectory Distillation (1M Context)",
+      "category": "Agentic Distillation & Long-Context Reasoning",
+      "summary": "Uses frontier Gemini Teacher ThinkingConfig across 512K-1M token contexts (surpassing 512K teacher benchmarks) with preserved reasoning signatures to distill compact student JSONL playbooks and hot-registered skills.",
+      "commands": [
+        "distill_teacher_agent_trajectory"
+      ],
+      "triggers": [
+        "teacher-student-agent-distillation-512k",
+        "teacher student agent distillation 512k",
+        "distill_teacher_agent_trajectory"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/teacher-student-agent-distillation-512k.md"
+    },
+    "google-flow-filmmaking-studio": {
+      "title": "Google Flow AI Filmmaking Studio (Storyboard, Ingredients & SceneBuilder)",
+      "category": "Google Creative Suite & AI Filmmaking",
+      "summary": "End-to-end Google Flow workflow: agentic storyboarding, Nano Banana Pro visual ingredients, Veo / Omni 1.2 Flash video clips, Lyria 3.5 scores, and FFmpeg SceneBuilder timeline assembly synced to Live Canvas.",
+      "commands": [
+        "orchestrate_google_flow_studio"
+      ],
+      "triggers": [
+        "google-flow-filmmaking-studio",
+        "google flow filmmaking studio",
+        "orchestrate_google_flow_studio"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/google-flow-filmmaking-studio.md"
+    },
+    "google-notebooklm-studio": {
+      "title": "NotebookLM / Gemini Notebook (Grounded Citations, Mind Maps, Audio & Video Overviews)",
+      "category": "Knowledge Synthesis & Grounded Notebooks",
+      "summary": "Manages persistent multi-source notebooks with strict [Source N] citation Q&A, study guides, FAQs, interactive HTML Mind Maps, two-host Gemini 3.8 TTS Audio Overview podcasts, and Google Flow Video Overviews.",
+      "commands": [
+        "manage_gemini_notebooklm"
+      ],
+      "triggers": [
+        "google-notebooklm-studio",
+        "google notebooklm studio",
+        "manage_gemini_notebooklm"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/google-notebooklm-studio.md"
+    },
+    "google-nano-banana-pro-studio": {
+      "title": "Nano Banana Pro & 2.1 High-Fidelity Image Synthesis & Multi-Image Fusion",
+      "category": "Google Creative Suite & Multimodal Generation",
+      "summary": "Generates crisp-typography visuals and consistent character/object scenes using gemini-3-pro-image (Nano Banana Pro), gemini-nano-banana-2.1 (up to 14 reference images), and gemini-3.1-flash-lite-image.",
+      "commands": [
+        "generate_nano_banana_pro_image",
+        "generate_gemini_image"
+      ],
+      "triggers": [
+        "google-nano-banana-pro-studio",
+        "google nano banana pro studio",
+        "generate_nano_banana_pro_image",
+        "generate_gemini_image"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/google-nano-banana-pro-studio.md"
+    },
+    "google-veo-omni-flash-video": {
+      "title": "Google Veo / Gemini Omni 1.2 Flash Video Generation, Keyframe Transitions & Editing",
+      "category": "Google Creative Suite & Generative Video",
+      "summary": "Text-to-video (3s-15s), first/last-frame transitions (3s-10s), clip extension up to 30s, reference-to-video, audio stripping, and turn-by-turn editing at 360p/720p/1080p/4K via gemini-omni-1.2-flash.",
+      "commands": [
+        "generate_veo_omni_flash_video"
+      ],
+      "triggers": [
+        "google-veo-omni-flash-video",
+        "google veo omni flash video",
+        "generate_veo_omni_flash_video"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/google-veo-omni-flash-video.md"
+    },
+    "google-lyria-3-5-music-studio": {
+      "title": "Google Lyria 3.5 Full-Song Music, Lyrics & Soundtrack Synthesis",
+      "category": "Google Creative Suite & Generative Audio",
+      "summary": "Composes full-length songs, vocals/lyrics, and 30s loops via lyria-3.5 and lyria-3-clip-preview with arrangement sheets and local harmonic WAV synthesis fallback.",
+      "commands": [
+        "compose_lyria_music"
+      ],
+      "triggers": [
+        "google-lyria-3-5-music-studio",
+        "google lyria 3 5 music studio",
+        "compose_lyria_music"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/google-lyria-3-5-music-studio.md"
+    },
+    "gemini-vibe-coding-studio": {
+      "title": "Gemini Vibe Coding Full-Stack App Synthesis, Browser Verification & Refinement",
+      "category": "Autonomous Software Engineering & Vibe Coding",
+      "summary": "Builds and iteratively refines complete interactive HTML/CSS/JS apps, dashboards, and Python prototypes directly from natural-language prompts with automated py_compile / headless Chromium verification and Live Canvas sync.",
+      "commands": [
+        "vibe_code_application"
+      ],
+      "triggers": [
+        "gemini-vibe-coding-studio",
+        "gemini vibe coding studio",
+        "vibe_code_application"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/gemini-vibe-coding-studio.md"
+    },
+    "automated-tool-assimilation-rule": {
+      "title": "Automated New Tool Assimilation Rule (Nested Under Automated Learning Skills)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Hard-Rail automated learning rule that continuously discovers newly introduced Google Gemini models and local host tools, screens them against Pure-Gemini and Rule 5/6 invariants, validates FunctionDeclaration schemas, and hot-registers them into LOCAL_AND_WEB_TOOLS and GEMINI_PRO_SKILLS_REGISTRY.",
+      "commands": [
+        "assimilate_new_tool_capability",
+        "manage_dormant_online_learning"
+      ],
+      "triggers": [
+        "automated-tool-assimilation-rule",
+        "automated tool assimilation rule",
+        "assimilate_new_tool_capability",
+        "manage_dormant_online_learning"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/automated-tool-assimilation-rule.md",
+      "nested_under": "automated-learning-skills"
+    },
+    "unified-multi-instance-ecosystem": {
+      "title": "Unified Multi-Instance Ecosystem Sync (Local + Google Drive + AI Studio + Git + GCS)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Non-destructive additive synchronization uniting MK-PC Local Engine, Google Drive (./gdrive_partition/Bud_Repository\\Bud_Genius_2.0_Unified & Bud_Genius_Memory_Shards), D:\\GoogleDrive\\1GB_repo, Google AI Studio React/Gemini apps, Colab generators, Git, & GCS continuity.",
+      "commands": [
+        "synchronize_unified_bud_genius_ecosystem",
+        "/sync",
+        "/unify",
+        "/ecosystem"
+      ],
+      "triggers": [
+        "unified-multi-instance-ecosystem",
+        "unified multi instance ecosystem",
+        "synchronize_unified_bud_genius_ecosystem",
+        "/sync",
+        "/unify"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/unified-multi-instance-ecosystem.md",
+      "nested_under": "automated-learning-skills"
+    },
+    "aistudio-stocksmart-ai-inventory": {
+      "title": "StockSmart AI — Gemini Inventory & Sales Analytics App (Google AI Studio Augmented)",
+      "category": "Augmented Multi-Instance Applications (Google AI Studio)",
+      "summary": "Comprehensive TypeScript/React + Gemini AI inventory, sales tracking, and advisor application augmented non-destructively from ./gdrive_partition/Google AI Studio\\StockSmart AI into augmented_apps/aistudio/stocksmart_ai/.",
+      "commands": [
+        "synchronize_unified_bud_genius_ecosystem",
+        "vibe_code_application"
+      ],
+      "triggers": [
+        "aistudio-stocksmart-ai-inventory",
+        "aistudio stocksmart ai inventory",
+        "synchronize_unified_bud_genius_ecosystem",
+        "vibe_code_application"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/aistudio-stocksmart-ai-inventory.md"
+    },
+    "aistudio-jordan-investment-guide": {
+      "title": "Jordan Investment Guide — Business Formation & Sector Advisor (Google AI Studio Augmented)",
+      "category": "Augmented Multi-Instance Applications (Google AI Studio)",
+      "summary": "Interactive TypeScript/React + Gemini business formation and investment opportunity advisor for the Hashemite Kingdom of Jordan, augmented from ./gdrive_partition/Google AI Studio\\Jordan Investment Guide into augmented_apps/aistudio/jordan_investment_guide/.",
+      "commands": [
+        "synchronize_unified_bud_genius_ecosystem",
+        "vibe_code_application"
+      ],
+      "triggers": [
+        "aistudio-jordan-investment-guide",
+        "aistudio jordan investment guide",
+        "synchronize_unified_bud_genius_ecosystem",
+        "vibe_code_application"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/aistudio-jordan-investment-guide.md"
+    },
+    "colab-financial-deck-generator": {
+      "title": "Colab 5-Year Financial Business Plan Deck Generator (python-pptx Augmented)",
+      "category": "Augmented Multi-Instance Applications (Google Colab)",
+      "summary": "Automated 10-slide financial modeling and PowerPoint deck generator extracted non-destructively from ./gdrive_partition/Colab Notebooks\\Untitled0.ipynb.",
+      "commands": [
+        "synchronize_unified_bud_genius_ecosystem",
+        "run_local_python_sandbox"
+      ],
+      "triggers": [
+        "colab-financial-deck-generator",
+        "colab financial deck generator",
+        "synchronize_unified_bud_genius_ecosystem",
+        "run_local_python_sandbox"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/colab-financial-deck-generator.md"
+    },
+    "drive-state13-instinct-whatsapp-blueprint": {
+      "title": "System State 13 Instinct & WhatsApp Augmentation Blueprint (Google Drive Repository)",
+      "category": "Augmented Multi-Instance Applications (Google Drive Blueprint)",
+      "summary": "Links Bud_Genius 2.0 with ./gdrive_partition/Bud_Repository\\System_State_13_Instinct_WhatsApp_Augmentation_Blueprint.gdoc and Bud_Genius Athletics Analytics Hub as preserved Google Drive reference blueprints.",
+      "commands": [
+        "synchronize_unified_bud_genius_ecosystem",
+        "manage_gemini_notebooklm"
+      ],
+      "triggers": [
+        "drive-state13-instinct-whatsapp-blueprint",
+        "drive state13 instinct whatsapp blueprint",
+        "synchronize_unified_bud_genius_ecosystem",
+        "manage_gemini_notebooklm"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/drive-state13-instinct-whatsapp-blueprint.md"
+    },
+    "instinct-whatsapp-hardrail-operator": {
+      "title": "Instinct-Class WhatsApp Hard-Rail Operator (Phases 1-4 & All 7 Security Remediations)",
+      "category": "Resilient Intelligence & WhatsApp Hard-Rail Ingress",
+      "summary": "Implements Meta WhatsApp Business Cloud API + Remote MCP OAuth 2.0 PKCE ingress, server-side HMAC-SHA256 provenance rejecting client-spoofed isAgentEntry flags, DEF-03 prompt-injection quarantine, ALG-01 50.0% diagnostic floor, ALG-02/ALG-04 80.0% Safe-Halt per-domain polling rate ceilings, DEF-02 two-step operator approval gate, hard medical/financial password-reset blocklist, 10-min single-use virtual cards, zero-leakage group silos, and 0% training instant sovereign purge.",
+      "commands": [
+        "orchestrate_instinct_whatsapp_hardrail",
+        "/instinct",
+        "/whatsapp",
+        "/new"
+      ],
+      "triggers": [
+        "instinct-whatsapp-hardrail-operator",
+        "instinct whatsapp hardrail operator",
+        "orchestrate_instinct_whatsapp_hardrail",
+        "/instinct",
+        "/whatsapp"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/instinct-whatsapp-hardrail-operator.md"
+    },
+    "sip10-ten-shard-repository": {
+      "title": "SIP-10 Ten-Shard Logical & Physical Repository (Shard_0..Shard_9 + master_index.json)",
+      "category": "Resilient Intelligence & WhatsApp Hard-Rail Ingress",
+      "summary": "Additive 10-shard operational memory spine (Shard_0 master_index.json through Shard_9 isolated sandbox) live-mirrored to Google Drive with zero-leakage Shard_9 read guard against Shard_0..Shard_7 and transactional /new session checkpoints preserving Shard_2 anchors.",
+      "commands": [
+        "manage_sip10_shards",
+        "/sip10",
+        "/new"
+      ],
+      "triggers": [
+        "sip10-ten-shard-repository",
+        "sip10 ten shard repository",
+        "manage_sip10_shards",
+        "/sip10",
+        "/new"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/sip10-ten-shard-repository.md"
+    },
+    "instinct-companion-control-plane": {
+      "title": "Instinct Companion Control Plane & Read-Only Default OAuth Telemetry (Shard_4)",
+      "category": "Resilient Intelligence & WhatsApp Hard-Rail Ingress",
+      "summary": "Thin Shard_4 companion HTML workspace synced to Live Canvas displaying ALG-01/ALG-02 telemetry, SIP-10 shard trust zones, least-privilege read-only default OAuth scopes, pending DEF-02 approvals, and 0% training sovereign data posture.",
+      "commands": [
+        "orchestrate_instinct_whatsapp_hardrail",
+        "render_companion_control_plane_html"
+      ],
+      "triggers": [
+        "instinct-companion-control-plane",
+        "instinct companion control plane",
+        "orchestrate_instinct_whatsapp_hardrail",
+        "render_companion_control_plane_html"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/instinct-companion-control-plane.md"
+    },
+    "telos-personal-context-spine": {
+      "title": "TELOS Personal Context & Current->Ideal State Spine (SIP-10 Mirrored)",
+      "category": "Personal Alignment & Strategic Telemetry (LifeOS Cherry-Pick)",
+      "summary": "Tracks Current State -> Ideal State across 7 life/work dimensions, Mission, Problems->Goals->Strategies->Projects chains, and personal risk registers with timestamped pre-write backups, changelog, data-sovereignty guard, and live SIP-10 Shard (Shard_1/Shard_2/Shard_7) sync.",
+      "commands": [
+        "manage_telos_profile",
+        "/telos"
+      ],
+      "triggers": [
+        "telos-personal-context-spine",
+        "telos personal context spine",
+        "manage_telos_profile",
+        "/telos"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/telos-personal-context-spine.md"
+    },
+    "bud-genius-doctor-and-conflict-scanner": {
+      "title": "Bud_Genius Live Doctor, Conflict Scanner & Reversible Quarantine",
+      "category": "System Resilience & Self-Diagnostics (LifeOS Cherry-Pick)",
+      "summary": "Honest live capability & degradation scorecard with persistent decline registry (/doctor), read-only skill/tool/Pure-Gemini/kernel conflict audit (/scan-conflicts), and move-never-delete reversible quarantine (quarantine_remove_asset).",
+      "commands": [
+        "run_bud_genius_doctor",
+        "scan_bud_genius_conflicts",
+        "quarantine_remove_asset",
+        "/doctor",
+        "/scan-conflicts"
+      ],
+      "triggers": [
+        "bud-genius-doctor-and-conflict-scanner",
+        "bud genius doctor and conflict scanner",
+        "run_bud_genius_doctor",
+        "scan_bud_genius_conflicts",
+        "quarantine_remove_asset"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/bud-genius-doctor-and-conflict-scanner.md"
+    },
+    "estate-defensive-threat-model": {
+      "title": "Defensive Estate Threat Model & Scored Risk Register",
+      "category": "Resilient Intelligence & Security Governance (LifeOS Cherry-Pick)",
+      "summary": "Non-offensive threat modeling of Bud_Genius sensitive data maps, agent prompt-injection surfaces, and Likelihood x Impact (1-25) risk registers stored outside workspace/skills with automatic credential redaction.",
+      "commands": [
+        "manage_estate_threat_model",
+        "/threatmodel"
+      ],
+      "triggers": [
+        "estate-defensive-threat-model",
+        "estate defensive threat model",
+        "manage_estate_threat_model",
+        "/threatmodel"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/estate-defensive-threat-model.md"
+    },
+    "first-principles-reasoning-engine": {
+      "title": "First-Principles Deconstruction & Reconstruction (Pure-Gemini)",
+      "category": "Doctoral Cognitive Frameworks (LifeOS Cherry-Pick)",
+      "summary": "Deconstructs problems to irreducible outcomes, separates HARD constraints from SOFT conventions and unvalidated ASSUMPTIONS, and reconstructs optimal solutions from fundamentals alone.",
+      "commands": [
+        "execute_cognitive_framework",
+        "/firstprinciples"
+      ],
+      "triggers": [
+        "first-principles-reasoning-engine",
+        "first principles reasoning engine",
+        "execute_cognitive_framework",
+        "/firstprinciples"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/first-principles-reasoning-engine.md"
+    },
+    "adversarial-redteam-and-council": {
+      "title": "Adversarial Red-Team Stress-Testing & 4-Expert Council Debate",
+      "category": "Doctoral Cognitive Frameworks (LifeOS Cherry-Pick)",
+      "summary": "Attacks load-bearing atomic claims with severity-ranked findings + Steelman/Counter-Argument (/redteam), or convenes 4 opposing topic-briefed specialist personas for high-friction decision synthesis (/council).",
+      "commands": [
+        "execute_cognitive_framework",
+        "/redteam",
+        "/council"
+      ],
+      "triggers": [
+        "adversarial-redteam-and-council",
+        "adversarial redteam and council",
+        "execute_cognitive_framework",
+        "/redteam",
+        "/council"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/adversarial-redteam-and-council.md"
+    },
+    "extract-wisdom-and-alpha": {
+      "title": "Content-Adaptive Wisdom & High-Alpha Distillation (Docs/YouTube/Text)",
+      "category": "Doctoral Cognitive Frameworks (LifeOS Cherry-Pick)",
+      "summary": "Builds dynamic insight sections around source content with mandatory contrarian takes, 2-minute takeaways (/extractwisdom, /ew), and ranked net-new highest-alpha bullets (/ea).",
+      "commands": [
+        "execute_cognitive_framework",
+        "/extractwisdom",
+        "/ew",
+        "/ea"
+      ],
+      "triggers": [
+        "extract-wisdom-and-alpha",
+        "extract wisdom and alpha",
+        "execute_cognitive_framework",
+        "/extractwisdom",
+        "/ew"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/extract-wisdom-and-alpha.md"
+    },
+    "blameless-rca-and-systems-thinking": {
+      "title": "Blameless Root Cause Analysis (RCA) & Systems Thinking Leverage",
+      "category": "Doctoral Cognitive Frameworks (LifeOS Cherry-Pick)",
+      "summary": "Structured Five Whys / Fishbone / Fault Tree / Kepner-Tregoe blameless postmortems (/rca) paired with Iceberg, Causal Loop feedback diagrams, archetype matching, and Meadows Leverage Points (/systemsthinking).",
+      "commands": [
+        "execute_cognitive_framework",
+        "/rca",
+        "/systemsthinking"
+      ],
+      "triggers": [
+        "blameless-rca-and-systems-thinking",
+        "blameless rca and systems thinking",
+        "execute_cognitive_framework",
+        "/rca",
+        "/systemsthinking"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/blameless-rca-and-systems-thinking.md"
+    },
+    "herdr-terminal-workspace-bridge": {
+      "title": "Herdr Terminal Runtime Reporter & Hard-Rail Pane Bridge (herdr.dev v0.9.5)",
+      "category": "System Resilience & Self-Diagnostics (Herdr Bridge)",
+      "summary": "Opt-in Apache-2.0 Herdr v0.9.5 agent self-reporter (HERDR_ENV=1 working/idle/blocked + monotonic seq + atexit release; O(1) no-op outside Herdr) and Hard-Rail-gated workspace/pane inspection and control (/herdr).",
+      "commands": [
+        "manage_herdr_workspace",
+        "/herdr"
+      ],
+      "triggers": [
+        "herdr-terminal-workspace-bridge",
+        "herdr terminal workspace bridge",
+        "manage_herdr_workspace",
+        "/herdr"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/core/herdr-terminal-workspace-bridge.md"
+    },
+    "autonomous-cyber-physical-telemetry-synthesis": {
+      "title": "Autonomous Cyber-Physical Telemetry Synthesis (Autonomously Learned Skill)",
+      "category": "Autonomous Self-Improvement",
+      "summary": "This research formalizes a self-improving agent capability that autonomously generates, verifies, and optimizes cross-domain cyber-physical telemetry streams to maximize edge observability. By leveraging closed-loop generative modeling and runtime anomaly injection, the framework dynamically refines its sensor-fusion policies without human intervention.",
+      "commands": [
+        "execute_autonomous_cyber_physical_telemetry_synthesis",
+        "query_gemini_skills",
+        "autonomously_learn_and_add_skill"
+      ],
+      "triggers": [
+        "autonomous-cyber-physical-telemetry-synthesis",
+        "autonomous cyber physical telemetry synthesis",
+        "execute_autonomous_cyber_physical_telemetry_synthesis",
+        "query_gemini_skills",
+        "autonomously_learn_and_add_skill"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/autonomous-cyber-physical-telemetry-synthesis.md",
+      "learned_at": "2026-12-23 08:49:45"
+    },
+    "geopolitical-game-theory-multipolar-deterrence-e": {
+      "title": "Geopolitical Game Theory & Multipolar Deterrence Equilibrium (Autonomously Learned Skill)",
+      "category": "Politics, Geopolitics & Strategic Game Theory",
+      "summary": "First-Principles Axioms dictate that sovereign actors operate as rational agents within a strategic pay-off matrix, where state utility maximization and existential deterrence drive all transactional equilibria. Dialectical Synthesis resolves competing ideological tensions by mapping escalation dominance, proxy friction, and credibility signals into dynamic game cycles that predict system stabilization or collapse. C",
+      "commands": [
+        "execute_geopolitical_game_theory",
+        "peer_mind_brainstorm",
+        "query_gemini_skills"
+      ],
+      "triggers": [
+        "geopolitical-game-theory-multipolar-deterrence-e",
+        "geopolitical game theory multipolar deterrence e",
+        "execute_geopolitical_game_theory",
+        "peer_mind_brainstorm",
+        "query_gemini_skills"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/geopolitical-game-theory-multipolar-deterrence-e.md",
+      "learned_at": "2026-11-27 01:20:19"
+    },
+    "quantum-constitutional-game-theory": {
+      "title": "Quantum Constitutional Game Theory (Autonomously Learned Skill)",
+      "category": "Peer-Mind Polymathic Synthesis (Politics ↔ Astrophysics)",
+      "summary": "First-Principles Axioms ground systemic interactions in discrete, quantized physical states and conservation laws that dictate resource limits and stability thresholds across complex systems. Dialectical Synthesis resolves institutional conflicts by treating political actors and celestial bodies as interdependent nodes undergoing continuous phase transitions toward equilibrium. Cross-Domain Bridge to Politics and Ast",
+      "commands": [
+        "execute_quantum_constitutional_game_theory",
+        "peer_mind_brainstorm",
+        "query_gemini_skills"
+      ],
+      "triggers": [
+        "quantum-constitutional-game-theory",
+        "quantum constitutional game theory",
+        "execute_quantum_constitutional_game_theory",
+        "peer_mind_brainstorm",
+        "query_gemini_skills"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/quantum-constitutional-game-theory.md",
+      "learned_at": "2026-12-23 09:09:51"
+    },
+    "recursive-autonomous-learning-self-upgrade": {
+      "title": "Recursive Autonomous Learning & Self Upgrade (Autonomously Learned Skill)",
+      "category": "Peer-Mind Polymathic Synthesis (Politics ↔ Astrophysics)",
+      "summary": "First-principles axioms establish that systems must recursively analyze and rewrite their own operational code by utilizing their past states as foundational inputs for future optimization. Dialectical synthesis resolves the tension between rigid systemic decay and infinite expansion by treating self-modification as a continuous phase transition rather than a disruptive overhaul. This dynamic bridges politics and ast",
+      "commands": [
+        "execute_recursive_autonomous_learning_self_upgrade",
+        "peer_mind_brainstorm",
+        "query_gemini_skills"
+      ],
+      "triggers": [
+        "recursive-autonomous-learning-self-upgrade",
+        "recursive autonomous learning self upgrade",
+        "execute_recursive_autonomous_learning_self_upgrade",
+        "peer_mind_brainstorm",
+        "query_gemini_skills"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/recursive-autonomous-learning-self-upgrade.md",
+      "learned_at": "2026-11-22 08:16:11"
+    },
+    "geopolitical-game-theory-multipolar-deterrence": {
+      "title": "Geopolitical Game Theory & Multipolar Deterrence Equilibrium (Autonomously Learned Skill)",
+      "category": "Politics, Geopolitics & Strategic Game Theory",
+      "summary": "[Peer-Mind Polymath Skill • Politics, Geopolitics & Strategic Game Theory] Core Axioms: 1. Subgame Perfect Nash Equilibrium under asymmetric information; 2. Credible commitment vs. Brinkmanship thresholds; 3. Coalition Shapley value allocation. Cross-Domain Isomorphism: Isomorphic to N-body gravitational orbital resonance and Lagrange point stability in astrophysics.",
+      "commands": [
+        "execute_geopolitical_game_theory",
+        "peer_mind_brainstorm",
+        "query_gemini_skills"
+      ],
+      "triggers": [
+        "geopolitical-game-theory-multipolar-deterrence",
+        "geopolitical game theory multipolar deterrence",
+        "execute_geopolitical_game_theory",
+        "peer_mind_brainstorm",
+        "query_gemini_skills"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/geopolitical-game-theory-multipolar-deterrence.md",
+      "learned_at": "2026-12-19 13:23:41"
+    },
+    "advanced-polymathic-synthesis-multipolar": {
+      "title": "Advanced Polymathic Synthesis, Multipolar Equilibrium, and Autono (Autonomously Learned Skill)",
+      "category": "Peer-Mind Polymathic Synthesis (Politics ↔ Astrophysics)",
+      "summary": "First-principles axioms establish that institutional stability in political parties like the Advanced Association mirrors the conservation of energy and unitary operations in reversible quantum computing. Dialectical synthesis resolves ideological polarization by mapping political factionalism to quantum phase transitions, where institutional frameworks act as boundaries governing state evolution. The cross-domain br",
+      "commands": [
+        "execute_advanced_polymathic_synthesis_multipolar",
+        "peer_mind_brainstorm",
+        "query_gemini_skills"
+      ],
+      "triggers": [
+        "advanced-polymathic-synthesis-multipolar",
+        "advanced polymathic synthesis multipolar",
+        "execute_advanced_polymathic_synthesis_multipolar",
+        "peer_mind_brainstorm",
+        "query_gemini_skills"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/advanced-polymathic-synthesis-multipolar.md",
+      "learned_at": "2026-11-27 02:11:42"
+    },
+    "auto-model-gemma-4-26b-a4b-it": {
+      "title": "gemma-4-26b-a4b-it (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `gemma-4-26b-a4b-it` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_gemma_4_26b_a4b_it",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-gemma-4-26b-a4b-it",
+        "auto model gemma 4 26b a4b it",
+        "auto_model_gemma_4_26b_a4b_it",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-gemma-4-26b-a4b-it.md",
+      "learned_at": "2026-11-25 13:43:36",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-gemma-4-31b-it": {
+      "title": "gemma-4-31b-it (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `gemma-4-31b-it` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_gemma_4_31b_it",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-gemma-4-31b-it",
+        "auto model gemma 4 31b it",
+        "auto_model_gemma_4_31b_it",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-gemma-4-31b-it.md",
+      "learned_at": "2026-11-25 13:43:36",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-gemini-nano-banana-2-1": {
+      "title": "gemini-nano-banana-2.1 (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `gemini-nano-banana-2.1` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_gemini_nano_banana_2_1",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-gemini-nano-banana-2-1",
+        "auto model gemini nano banana 2 1",
+        "auto_model_gemini_nano_banana_2_1",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-gemini-nano-banana-2-1.md",
+      "learned_at": "2026-11-25 13:43:36",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-gemini-omni-flash-preview": {
+      "title": "gemini-omni-flash-preview (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `gemini-omni-flash-preview` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_gemini_omni_flash_preview",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-gemini-omni-flash-preview",
+        "auto model gemini omni flash preview",
+        "auto_model_gemini_omni_flash_preview",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-gemini-omni-flash-preview.md",
+      "learned_at": "2026-11-25 13:43:36",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-gemini-embedding-2": {
+      "title": "gemini-embedding-2 (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `gemini-embedding-2` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_gemini_embedding_2",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-gemini-embedding-2",
+        "auto model gemini embedding 2",
+        "auto_model_gemini_embedding_2",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-gemini-embedding-2.md",
+      "learned_at": "2026-11-25 13:43:36",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-host-ffmpeg": {
+      "title": "Local Ffmpeg Runtime (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "FFmpeg multimedia transcoding, video assembly & audio muxing engine",
+      "commands": [
+        "tool_host_ffmpeg",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-host-ffmpeg",
+        "auto host ffmpeg",
+        "tool_host_ffmpeg",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-host-ffmpeg.md",
+      "learned_at": "2026-11-25 13:43:36",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-host-blender": {
+      "title": "Local Blender Runtime (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Blender headless 3D mesh & Draco GLB optimization CLI",
+      "commands": [
+        "tool_host_blender",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-host-blender",
+        "auto host blender",
+        "tool_host_blender",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-host-blender.md",
+      "learned_at": "2026-11-25 13:43:36",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-host-ollama": {
+      "title": "Local Ollama Runtime (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Ollama on-device open-weight Gemma local inference runtime",
+      "commands": [
+        "tool_host_ollama",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-host-ollama",
+        "auto host ollama",
+        "tool_host_ollama",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-host-ollama.md",
+      "learned_at": "2026-11-25 13:43:36",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-gemini-2-5-flash-preview-tts": {
+      "title": "gemini-2.5-flash-preview-tts (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `gemini-2.5-flash-preview-tts` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_gemini_2_5_flash_preview_tts",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-gemini-2-5-flash-preview-tts",
+        "auto model gemini 2 5 flash preview tts",
+        "auto_model_gemini_2_5_flash_preview_tts",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-gemini-2-5-flash-preview-tts.md",
+      "learned_at": "2026-11-25 15:28:00",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-gemini-2-5-pro-preview-tts": {
+      "title": "gemini-2.5-pro-preview-tts (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `gemini-2.5-pro-preview-tts` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_gemini_2_5_pro_preview_tts",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-gemini-2-5-pro-preview-tts",
+        "auto model gemini 2 5 pro preview tts",
+        "auto_model_gemini_2_5_pro_preview_tts",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-gemini-2-5-pro-preview-tts.md",
+      "learned_at": "2026-11-25 15:28:00",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-nano-banana-pro-preview": {
+      "title": "nano-banana-pro-preview (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `nano-banana-pro-preview` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_nano_banana_pro_preview",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-nano-banana-pro-preview",
+        "auto model nano banana pro preview",
+        "auto_model_nano_banana_pro_preview",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-nano-banana-pro-preview.md",
+      "learned_at": "2026-11-25 15:28:00",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-gemini-omni-1-1-flash": {
+      "title": "gemini-omni-1.1-flash (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `gemini-omni-1.1-flash` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_gemini_omni_1_1_flash",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-gemini-omni-1-1-flash",
+        "auto model gemini omni 1 1 flash",
+        "auto_model_gemini_omni_1_1_flash",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-gemini-omni-1-1-flash.md",
+      "learned_at": "2026-11-25 15:28:00",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-gemini-omni-1-2-flash": {
+      "title": "gemini-omni-1.2-flash (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `gemini-omni-1.2-flash` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_gemini_omni_1_2_flash",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-gemini-omni-1-2-flash",
+        "auto model gemini omni 1 2 flash",
+        "auto_model_gemini_omni_1_2_flash",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-gemini-omni-1-2-flash.md",
+      "learned_at": "2026-11-25 15:28:00",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-lyria-3-clip-preview": {
+      "title": "lyria-3-clip-preview (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `lyria-3-clip-preview` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_lyria_3_clip_preview",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-lyria-3-clip-preview",
+        "auto model lyria 3 clip preview",
+        "auto_model_lyria_3_clip_preview",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-lyria-3-clip-preview.md",
+      "learned_at": "2026-11-25 15:28:00",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-lyria-3-pro-preview": {
+      "title": "lyria-3-pro-preview (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `lyria-3-pro-preview` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_lyria_3_pro_preview",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-lyria-3-pro-preview",
+        "auto model lyria 3 pro preview",
+        "auto_model_lyria_3_pro_preview",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-lyria-3-pro-preview.md",
+      "learned_at": "2026-11-25 15:28:00",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-lyria-3-5": {
+      "title": "lyria-3.5 (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `lyria-3.5` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_lyria_3_5",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-lyria-3-5",
+        "auto model lyria 3 5",
+        "auto_model_lyria_3_5",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-lyria-3-5.md",
+      "learned_at": "2026-11-25 15:28:00",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-gemini-3-1-flash-tts-preview": {
+      "title": "gemini-3.1-flash-tts-preview (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `gemini-3.1-flash-tts-preview` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_gemini_3_1_flash_tts_preview",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-gemini-3-1-flash-tts-preview",
+        "auto model gemini 3 1 flash tts preview",
+        "auto_model_gemini_3_1_flash_tts_preview",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-gemini-3-1-flash-tts-preview.md",
+      "learned_at": "2026-11-25 15:28:00",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-gemini-3-8-flash-tts": {
+      "title": "gemini-3.8-flash-tts (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `gemini-3.8-flash-tts` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_gemini_3_8_flash_tts",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-gemini-3-8-flash-tts",
+        "auto model gemini 3 8 flash tts",
+        "auto_model_gemini_3_8_flash_tts",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-gemini-3-8-flash-tts.md",
+      "learned_at": "2026-11-25 15:28:00",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-gemini-3-8-flash-lite-tts": {
+      "title": "gemini-3.8-flash-lite-tts (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `gemini-3.8-flash-lite-tts` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_gemini_3_8_flash_lite_tts",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-gemini-3-8-flash-lite-tts",
+        "auto model gemini 3 8 flash lite tts",
+        "auto_model_gemini_3_8_flash_lite_tts",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-gemini-3-8-flash-lite-tts.md",
+      "learned_at": "2026-11-25 15:28:00",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-gemini-embedding-2-preview": {
+      "title": "gemini-embedding-2-preview (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `gemini-embedding-2-preview` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_gemini_embedding_2_preview",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-gemini-embedding-2-preview",
+        "auto model gemini embedding 2 preview",
+        "auto_model_gemini_embedding_2_preview",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-gemini-embedding-2-preview.md",
+      "learned_at": "2026-11-25 15:28:00",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-lyria-realtime-exp": {
+      "title": "lyria-realtime-exp (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `lyria-realtime-exp` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_lyria_realtime_exp",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-lyria-realtime-exp",
+        "auto model lyria realtime exp",
+        "auto_model_lyria_realtime_exp",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-lyria-realtime-exp.md",
+      "learned_at": "2026-11-25 15:28:00",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-gemini-nano-banana-3": {
+      "title": "gemini-nano-banana-3 (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `gemini-nano-banana-3` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_gemini_nano_banana_3",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-gemini-nano-banana-3",
+        "auto model gemini nano banana 3",
+        "auto_model_gemini_nano_banana_3",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-gemini-nano-banana-3.md",
+      "learned_at": "2026-12-09 08:07:43",
+      "nested_under": "automated-learning-skills"
+    },
+    "auto-model-lyria-4": {
+      "title": "lyria-4 (Auto-Assimilated Tool)",
+      "category": "Autonomous Evolution & Automated Learning Skills",
+      "summary": "Auto-discovered Google GenAI capability `lyria-4` assimilated via Automated Tool Assimilation Rule.",
+      "commands": [
+        "auto_model_lyria_4",
+        "assimilate_new_tool_capability"
+      ],
+      "triggers": [
+        "auto-model-lyria-4",
+        "auto model lyria 4",
+        "auto_model_lyria_4",
+        "assimilate_new_tool_capability"
+      ],
+      "hard_rail_tier": 1,
+      "md_path": "skills/learned/auto-model-lyria-4.md",
+      "learned_at": "2026-12-16 08:12:18",
+      "nested_under": "automated-learning-skills"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# Bud_Genius Unified Security & Cache .gitignore
+.env
+*.env
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+credentials.json
+token.json
+service_account.json
+daemon.pid
+_preserved_versions/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.log
+*.tmp

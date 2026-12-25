@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>STARK INDUSTRIES - J.A.R.V.I.S. Holographic CAD & Telemetry HUD</title>
+  <style>
+    body { margin: 0; background-color: #030509; color: #00f0ff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", monospace; overflow: hidden; }
+    #hud-container { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: auto; }
+    .overlay { position: absolute; z-index: 10; pointer-events: none; }
+    .top-bar { top: 16px; left: 24px; right: 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,240,255,0.3); padding-bottom: 8px; }
+    .title { font-size: 18px; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 10px rgba(0,240,255,0.7); }
+    .telemetry-panel { bottom: 24px; left: 24px; width: 320px; background: rgba(5,10,20,0.85); border: 1px solid rgba(0,240,255,0.4); border-radius: 12px; padding: 16px; backdrop-filter: blur(8px); }
+    .control-panel { bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 8px; pointer-events: auto; }
+    .hud-btn { background: rgba(0,240,255,0.1); border: 1px solid #00f0ff; color: #00f0ff; padding: 10px 16px; border-radius: 8px; cursor: pointer; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; transition: all 0.2s; }
+    .hud-btn:hover { background: #00f0ff; color: #030509; box-shadow: 0 0 15px #00f0ff; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <div id="hud-container"></div>
+  <div class="overlay top-bar">
+    <div class="title">✦ J.A.R.V.I.S. 3D Holographic CAD HUD // Render Stark Holographic 3D CAD HUD</div>
+    <div>HOST: MK-PC | SHARDS: 500GB SYNCHRONIZED | HARD-RAIL: GREEN</div>
+  </div>
+  <div class="overlay telemetry-panel">
+    <div style="font-size:12px; color:#ffd700; margin-bottom:8px;">TACTICAL TELEMETRY HUD</div>
+    <div style="font-size:11px; line-height:1.6; color:#e0f7fa;">
+      • System: MK-PC (Win32 Native Runtime)<br>
+      • CPU Load: 8% | RAM: 16 GB Nominal<br>
+      • Arc-Reactor Core: 100% Resonance<br>
+      • Hard-Rail IPAS: 100.0% | CFUP: 100.0%<br>
+      • 3D Kernel: OpenCASCADE BREP / FreeCAD 1.1<br>
+      • Target Spec: Render Stark Holographic 3D CAD HUD
+    </div>
+  </div>
+  <div class="control-panel">
+    <button class="hud-btn" onclick="toggleExplode()">Explode View</button>
+    <button class="hud-btn" onclick="toggleWireframe()">Wireframe / Solid</button>
+    <button class="hud-btn" onclick="toggleRotation()">Auto-Orbit</button>
+    <button class="hud-btn" onclick="resetCamera()">Recenter View</button>
+  </div>
+  <script>
+    const container = document.getElementById('hud-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x030509, 0.02);
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 5, 12);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    container.appendChild(renderer.domElement);
+
+    const grid = new THREE.GridHelper(24, 24, 0x00f0ff, 0x003344);
+    grid.position.y = -3;
+    scene.add(grid);
+
+    const assembly = new THREE.Group();
+    scene.add(assembly);
+
+    const parts = [];
+    const matCyan = new THREE.MeshBasicMaterial({ color: 0x00f0ff, wireframe: true });
+    const matGold = new THREE.MeshBasicMaterial({ color: 0xffd700, wireframe: true });
+    const matCore = new THREE.MeshBasicMaterial({ color: 0x00ffcc, wireframe: false, transparent: true, opacity: 0.6 });
+
+    const uniqueMaterials = [matCyan, matGold, matCore];
+
+    const coreGeo = new THREE.CylinderGeometry(1.2, 1.2, 1.8, 32);
+    const core = new THREE.Mesh(coreGeo, matCore);
+    parts.push({ mesh: core, origin: core.position.clone(), dir: new THREE.Vector3(0, 0, 0) });
+    assembly.add(core);
+
+    const ring1Geo = new THREE.TorusGeometry(2.2, 0.25, 16, 64);
+    const ring1 = new THREE.Mesh(ring1Geo, matCyan);
+    ring1.rotation.x = Math.PI / 2;
+    parts.push({ mesh: ring1, origin: ring1.position.clone(), dir: new THREE.Vector3(0, 1.5, 0) });
+    assembly.add(ring1);
+
+    const ring2Geo = new THREE.TorusGeometry(3.6, 0.35, 16, 8);
+    const ring2 = new THREE.Mesh(ring2Geo, matGold);
+    ring2.rotation.x = Math.PI / 2;
+    parts.push({ mesh: ring2, origin: ring2.position.clone(), dir: new THREE.Vector3(0, -1.8, 0) });
+    assembly.add(ring2);
+
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2;
+      const finGeo = new THREE.BoxGeometry(0.2, 0.8, 1.8);
+      const fin = new THREE.Mesh(finGeo, matCyan);
+      fin.position.set(Math.cos(angle) * 3.0, 0, Math.sin(angle) * 3.0);
+      fin.rotation.y = -angle;
+      parts.push({ mesh: fin, origin: fin.position.clone(), dir: new THREE.Vector3(Math.cos(angle) * 2.5, 0, Math.sin(angle) * 2.5) });
+      assembly.add(fin);
+    }
+
+    let exploded = false;
+    let autoRotate = true;
+
+    function toggleExplode() {
+      exploded = !exploded;
+      parts.forEach(p => {
+        const target = exploded ? p.origin.clone().add(p.dir) : p.origin;
+        p.mesh.position.copy(target);
+      });
+    }
+
+    function toggleWireframe() {
+      uniqueMaterials.forEach(m => { m.wireframe = !m.wireframe; });
+    }
+
+    function toggleRotation() { autoRotate = !autoRotate; }
+
+    function resetCamera() {
+      camera.position.set(0, 5, 12);
+      camera.lookAt(0, 0, 0);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (autoRotate) { assembly.rotation.y += 0.008; }
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
