@@ -2308,6 +2308,8 @@ class TestGear10Of10PrincipalHardening(unittest.TestCase):
                 symlink_created = False
 
             if symlink_created:
+                from Bud_Genius_Engine import read_local_file
+
                 with self.assertRaises(PermissionError):
                     assert_path_not_secret_or_restricted(alias_link, mode="read")
                 with _SingletonStateGuard():
@@ -2315,9 +2317,13 @@ class TestGear10Of10PrincipalHardening(unittest.TestCase):
                     self.assertIn("SEC-02 SECRET VAULT BLOCK", blocked_read)
 
             # Deterministic realpath mock check (covers Windows hosts without SeCreateSymbolicLinkPrivilege)
+            from Bud_Genius_Engine import read_local_file as _read_local_file_chk
+
             with mock.patch("os.path.realpath", return_value=real_secret):
                 with self.assertRaises(PermissionError):
                     assert_path_not_secret_or_restricted(alias_link, mode="read")
+                with _SingletonStateGuard():
+                    self.assertIn("SEC-02 SECRET VAULT BLOCK", _read_local_file_chk(alias_link))
                 # Even a symlink named `.env.example` pointing to `.env` must be blocked!
                 with self.assertRaises(PermissionError):
                     assert_path_not_secret_or_restricted(os.path.join(tmpdir, ".env.example"), mode="read")

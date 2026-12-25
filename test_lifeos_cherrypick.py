@@ -167,7 +167,10 @@ class TestLifeOSCherryPick(unittest.TestCase):
 
         # Validate google.genai FunctionDeclaration compatibility if SDK is present
         try:
+            from google import genai
             from google.genai import types as gtypes
+
+            schema_client = node.genai_client or genai.Client(api_key="offline-schema-check")
             for fn in (
                 manage_telos_profile,
                 run_bud_genius_doctor,
@@ -176,7 +179,7 @@ class TestLifeOSCherryPick(unittest.TestCase):
                 execute_cognitive_framework,
                 quarantine_remove_asset,
             ):
-                decl = gtypes.FunctionDeclaration.from_callable(client=node.genai_client, callable=fn, use_json_schema=True)
+                decl = gtypes.FunctionDeclaration.from_callable(client=schema_client, callable=fn, use_json_schema=True)
                 self.assertEqual(decl.name, fn.__name__)
         except ImportError:
             pass

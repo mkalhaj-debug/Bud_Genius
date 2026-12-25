@@ -142,8 +142,11 @@ class TestHerdrBridge(unittest.TestCase):
             self.assertEqual(matched[0], "tool_manage_herdr_workspace")
 
         try:
+            from google import genai
             from google.genai import types as gtypes
-            decl = gtypes.FunctionDeclaration.from_callable(client=node.genai_client, callable=manage_herdr_workspace, use_json_schema=True)
+
+            schema_client = node.genai_client or genai.Client(api_key="offline-schema-check")
+            decl = gtypes.FunctionDeclaration.from_callable(client=schema_client, callable=manage_herdr_workspace, use_json_schema=True)
             self.assertEqual(decl.name, "manage_herdr_workspace")
         except ImportError:
             pass

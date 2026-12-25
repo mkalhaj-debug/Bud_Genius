@@ -36,13 +36,20 @@ except ImportError:
         get_ordered_candidate_models,
     )
 
+def _has_module_spec(mod_name: str) -> bool:
+    try:
+        return importlib.util.find_spec(mod_name) is not None
+    except (ImportError, ModuleNotFoundError, ValueError):
+        return False
+
+
 # Lightweight spec probes (no heavy PortAudio/COM initialization at module import time)
 AUDIO_ENGINE_AVAILABLE = all(
-    importlib.util.find_spec(mod) is not None
+    _has_module_spec(mod)
     for mod in ("speech_recognition", "sounddevice", "soundfile", "pyttsx3")
 )
 WIN32_SAPI_AVAILABLE = all(
-    importlib.util.find_spec(mod) is not None
+    _has_module_spec(mod)
     for mod in ("win32com.client", "pythoncom")
 )
 

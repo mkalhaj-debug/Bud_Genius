@@ -72,7 +72,10 @@ except ImportError:
 
 _ADK_LOGGER = get_budgenius_logger("adk_orchestrator")
 
-ADK_AVAILABLE: bool = importlib.util.find_spec("google.adk") is not None
+try:
+    ADK_AVAILABLE: bool = importlib.util.find_spec("google.adk") is not None
+except (ImportError, ModuleNotFoundError, ValueError):
+    ADK_AVAILABLE = False
 
 
 @dataclass

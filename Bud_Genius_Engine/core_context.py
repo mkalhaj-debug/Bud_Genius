@@ -56,9 +56,16 @@ except ImportError:
     from shard_storage import GoogleDriveMemoryShardManager
     from skills_loader import LazySkillsRegistry
 
-LANGGRAPH_AVAILABLE: bool = _importlib_util.find_spec("langgraph.graph") is not None
-YOUTUBE_AVAILABLE: bool = _importlib_util.find_spec("youtube_transcript_api") is not None
-ANTIGRAVITY_SDK_AVAILABLE: bool = _importlib_util.find_spec("google.antigravity") is not None
+def _has_module_spec(mod_name: str) -> bool:
+    try:
+        return _importlib_util.find_spec(mod_name) is not None
+    except (ImportError, ModuleNotFoundError, ValueError):
+        return False
+
+
+LANGGRAPH_AVAILABLE: bool = _has_module_spec("langgraph.graph")
+YOUTUBE_AVAILABLE: bool = _has_module_spec("youtube_transcript_api")
+ANTIGRAVITY_SDK_AVAILABLE: bool = _has_module_spec("google.antigravity")
 
 
 def _resolve_initial_gemini_model() -> str:
