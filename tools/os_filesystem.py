@@ -1332,7 +1332,7 @@ def run_local_python_sandbox(
         "        _abs = os.path.realpath(_abs0)\n"
         "        for _cand in (_abs0, _abs):\n"
         "            _norm = _cand.replace('/', '\\\\').lower()\n"
-        "            _base = os.path.basename(_norm)\n"
+        "            _base = _norm.rstrip('\\\\').rsplit('\\\\', 1)[-1]\n"
         "            if _base != '.env.example' and (\n"
         "                _base in _sec_names\n"
         "                or _base.startswith('.env.')\n"

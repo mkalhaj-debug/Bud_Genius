@@ -67,6 +67,7 @@ jobs:
           print(f"Compiled {len(py_files)} Python modules; DEF-02 kernel verified=True")
 
       - name: Spec-vs-code drift governance & zero-leak public export dry-run
+        shell: bash
         env:
           BUD_APPDATA_DIR: ${{ runner.temp }}/BudGenius
           BUD_GDRIVE_PARTITION_DIR: ${{ runner.temp }}/Bud_Genius_500GB_Partition
@@ -75,6 +76,7 @@ jobs:
           python -B scripts/export_public_repo.py --dry-run
 
       - name: Run all 7 verification suites (-W error::ResourceWarning)
+        shell: bash
         env:
           BUD_APPDATA_DIR: ${{ runner.temp }}/BudGenius
           BUD_GDRIVE_PARTITION_DIR: ${{ runner.temp }}/Bud_Genius_500GB_Partition

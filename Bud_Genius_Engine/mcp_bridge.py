@@ -70,6 +70,93 @@ _BUILTIN_OSS_TOOLS: Tuple[Callable[..., Any], ...] = (
     oss_install_software,
 )
 
+_DEFAULT_PORTABLE_ASSIMILATED_TOOLS: Dict[str, Dict[str, str]] = {
+    "auto-model-gemma-4-26b-a4b-it": {
+        "tool_name": "gemma-4-26b-a4b-it",
+        "callable_name": "auto_model_gemma_4_26b_a4b_it",
+        "category": "Autonomous Evolution & Automated Learning Skills",
+        "description": "Auto-discovered Google GenAI capability `gemma-4-26b-a4b-it` assimilated via Automated Tool Assimilation Rule.",
+        "model_or_endpoint": "gemma-4-26b-a4b-it",
+    },
+    "auto-model-gemma-4-31b-it": {
+        "tool_name": "gemma-4-31b-it",
+        "callable_name": "auto_model_gemma_4_31b_it",
+        "category": "Autonomous Evolution & Automated Learning Skills",
+        "description": "Auto-discovered Google GenAI capability `gemma-4-31b-it` assimilated via Automated Tool Assimilation Rule.",
+        "model_or_endpoint": "gemma-4-31b-it",
+    },
+    "auto-model-gemini-nano-banana-2-1": {
+        "tool_name": "gemini-nano-banana-2.1",
+        "callable_name": "auto_model_gemini_nano_banana_2_1",
+        "category": "Autonomous Evolution & Automated Learning Skills",
+        "description": "Auto-discovered Google GenAI capability `gemini-nano-banana-2.1` assimilated via Automated Tool Assimilation Rule.",
+        "model_or_endpoint": "gemini-nano-banana-2.1",
+    },
+    "auto-model-gemini-omni-flash-preview": {
+        "tool_name": "gemini-omni-flash-preview",
+        "callable_name": "auto_model_gemini_omni_flash_preview",
+        "category": "Autonomous Evolution & Automated Learning Skills",
+        "description": "Auto-discovered Google GenAI capability `gemini-omni-flash-preview` assimilated via Automated Tool Assimilation Rule.",
+        "model_or_endpoint": "gemini-omni-flash-preview",
+    },
+    "auto-model-gemini-embedding-2": {
+        "tool_name": "gemini-embedding-2",
+        "callable_name": "auto_model_gemini_embedding_2",
+        "category": "Autonomous Evolution & Automated Learning Skills",
+        "description": "Auto-discovered Google GenAI capability `gemini-embedding-2` assimilated via Automated Tool Assimilation Rule.",
+        "model_or_endpoint": "gemini-embedding-2",
+    },
+    "auto-host-ffmpeg": {
+        "tool_name": "Local Ffmpeg Runtime",
+        "callable_name": "tool_host_ffmpeg",
+        "category": "Autonomous Evolution & Automated Learning Skills",
+        "description": "FFmpeg multimedia transcoding, video assembly & audio muxing engine.",
+        "model_or_endpoint": "ffmpeg",
+    },
+    "auto-host-blender": {
+        "tool_name": "Local Blender Runtime",
+        "callable_name": "tool_host_blender",
+        "category": "Autonomous Evolution & Automated Learning Skills",
+        "description": "Blender headless 3D mesh & Draco GLB optimization CLI.",
+        "model_or_endpoint": "blender",
+    },
+    "auto-host-ollama": {
+        "tool_name": "Local Ollama Runtime",
+        "callable_name": "tool_host_ollama",
+        "category": "Autonomous Evolution & Automated Learning Skills",
+        "description": "Ollama on-device open-weight Gemma local inference runtime.",
+        "model_or_endpoint": "ollama",
+    },
+    "auto-model-gemini-2-5-flash-preview-tts": {
+        "tool_name": "gemini-2.5-flash-preview-tts",
+        "callable_name": "auto_model_gemini_2_5_flash_preview_tts",
+        "category": "Autonomous Evolution & Automated Learning Skills",
+        "description": "Auto-discovered Google GenAI capability `gemini-2.5-flash-preview-tts` assimilated via Automated Tool Assimilation Rule.",
+        "model_or_endpoint": "gemini-2.5-flash-preview-tts",
+    },
+    "auto-model-gemini-2-5-pro-preview-tts": {
+        "tool_name": "gemini-2.5-pro-preview-tts",
+        "callable_name": "auto_model_gemini_2_5_pro_preview_tts",
+        "category": "Autonomous Evolution & Automated Learning Skills",
+        "description": "Auto-discovered Google GenAI capability `gemini-2.5-pro-preview-tts` assimilated via Automated Tool Assimilation Rule.",
+        "model_or_endpoint": "gemini-2.5-pro-preview-tts",
+    },
+    "auto-model-nano-banana-pro-preview": {
+        "tool_name": "nano-banana-pro-preview",
+        "callable_name": "auto_model_nano_banana_pro_preview",
+        "category": "Autonomous Evolution & Automated Learning Skills",
+        "description": "Auto-discovered Google GenAI capability `nano-banana-pro-preview` assimilated via Automated Tool Assimilation Rule.",
+        "model_or_endpoint": "nano-banana-pro-preview",
+    },
+    "auto-model-gemini-omni-1-1-flash": {
+        "tool_name": "gemini-omni-1.1-flash",
+        "callable_name": "auto_model_gemini_omni_1_1_flash",
+        "category": "Autonomous Evolution & Automated Learning Skills",
+        "description": "Auto-discovered Google GenAI capability `gemini-omni-1.1-flash` assimilated via Automated Tool Assimilation Rule.",
+        "model_or_endpoint": "gemini-omni-1.1-flash",
+    },
+}
+
 try:
     import mcp.types as mcp_types
     MCP_SDK_AVAILABLE = True
@@ -451,12 +538,15 @@ class HardRailMCPBridge:
         return proxies
 
     def load_lazy_manifest_with_assimilated(self, manifest_path: Optional[str] = None) -> List[Callable[..., Any]]:
-        """Loads all 88 static `LazyToolProxy` tools plus any persisted auto-assimilated wrappers at 0ms import cost."""
+        """Loads all 88 static `LazyToolProxy` tools plus portable/persisted assimilated wrappers at 0ms import cost."""
         proxies = list(self.load_lazy_manifest(manifest_path))
-        app_dir = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "BudGenius")
-        data = atomic_read_json(os.path.join(app_dir, "assimilated_tools.json"), default={})
-        if not isinstance(data, dict) or not data:
-            return proxies
+        from .runtime_security_shields import resolve_budgenius_appdata_root
+
+        app_dir = resolve_budgenius_appdata_root()
+        persisted = atomic_read_json(os.path.join(app_dir, "assimilated_tools.json"), default={})
+        data: Dict[str, Any] = dict(_DEFAULT_PORTABLE_ASSIMILATED_TOOLS)
+        if isinstance(persisted, dict) and persisted:
+            data.update(persisted)
         existing = {getattr(fn, "__name__", "") for fn in proxies}
         added: List[Callable[..., Any]] = []
         import re

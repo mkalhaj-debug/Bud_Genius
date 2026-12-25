@@ -102,15 +102,16 @@ def assert_not_live_sqlite_in_gdrive(target_path: str) -> None:
     """Hard invariant: live .db, .db-wal, and .db-shm runtime files must NEVER live inside Google Drive."""
     if not target_path:
         return
-    norm = os.path.abspath(target_path).replace("/", "\\")
-    low = norm.lower()
-    base = os.path.basename(low)
+    abs_target = os.path.abspath(target_path)
+    norm = abs_target.replace("/", "\\")
+    low = norm.rstrip("\\").lower()
+    base = low.rsplit("\\", 1)[-1]
     if low.endswith(("-wal", "-shm", ".db-wal", ".db-shm")):
-        if is_google_drive_synced_path(norm):
+        if is_google_drive_synced_path(abs_target):
             raise PermissionError(
                 f"[HARD-RAIL STORAGE INVARIANT] Live SQLite WAL/SHM file '{base}' is strictly prohibited inside Google Drive: {norm}"
             )
-    if base == "bud_genius_state.db" and is_google_drive_synced_path(norm):
+    if base == "bud_genius_state.db" and is_google_drive_synced_path(abs_target):
         raise PermissionError(
             f"[HARD-RAIL STORAGE INVARIANT] Live SQLite database 'bud_genius_state.db' must stay strictly local outside Google Drive: {norm}"
         )

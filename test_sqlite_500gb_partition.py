@@ -205,7 +205,8 @@ def run_all_verifications() -> dict:
     roles = ["desktop_ui", "background_daemon", "comms_daemon", "mesh_gateway", "mobile_bridge"]
     iters_per_proc = 40
     t0 = time.time()
-    with mp.Pool(processes=len(roles)) as pool:
+    mp_ctx = mp.get_context("spawn")
+    with mp_ctx.Pool(processes=len(roles)) as pool:
         async_results = [
             pool.apply_async(_multiprocess_worker, (r, iters_per_proc, live_db))
             for r in roles

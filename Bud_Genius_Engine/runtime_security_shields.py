@@ -252,13 +252,16 @@ PROTECTED_SECURITY_MODULE_FILES = frozenset({
     "settings.json",
 })
 
-_PROTECTED_WORKSPACE_CODE_ROOT = os.path.normcase(
+_PROTECTED_WORKSPACE_CODE_ROOT = (
     os.path.realpath(os.path.abspath(os.path.dirname(os.path.dirname(__file__))))
+    .replace("/", "\\")
+    .lower()
+    .rstrip("\\")
 )
 _PROTECTED_WORKSPACE_PY_DIRS = (
-    os.path.join(_PROTECTED_WORKSPACE_CODE_ROOT, "tools"),
-    os.path.join(_PROTECTED_WORKSPACE_CODE_ROOT, "bud_genius_engine"),
-    os.path.join(_PROTECTED_WORKSPACE_CODE_ROOT, "ui_web"),
+    f"{_PROTECTED_WORKSPACE_CODE_ROOT}\\tools",
+    f"{_PROTECTED_WORKSPACE_CODE_ROOT}\\bud_genius_engine",
+    f"{_PROTECTED_WORKSPACE_CODE_ROOT}\\ui_web",
 )
 
 _SECRET_EXTENSIONS = (".token", ".key", ".pem", ".pfx", ".p12", ".kdbx")
@@ -290,22 +293,20 @@ def assert_path_not_secret_or_restricted(target_path: str, mode: str = "read") -
             candidates.append(norm_low)
 
     for norm_low in candidates:
-        base_low = os.path.basename(norm_low)
+        trimmed_low = norm_low.rstrip("\\")
+        base_low = trimmed_low.rsplit("\\", 1)[-1]
         if is_write:
             if base_low in PROTECTED_SECURITY_MODULE_FILES:
                 raise PermissionError(
                     f"[HARD-RAIL SEC-02 SECURITY PERIMETER WRITE-LOCK] Modification of protected module/config '{base_low}' is strictly prohibited."
                 )
             if base_low.endswith(".py"):
-                cand_normcase = os.path.normcase(norm_low)
                 for prot_dir in _PROTECTED_WORKSPACE_PY_DIRS:
-                    try:
-                        if os.path.commonpath([prot_dir, cand_normcase]) == prot_dir:
-                            raise PermissionError(
-                                f"[HARD-RAIL SEC-02 SECURITY PERIMETER WRITE-LOCK] Agent tool writes inside protected package directory '{os.path.basename(prot_dir)}/' ('{base_low}') are strictly prohibited."
-                            )
-                    except ValueError:
-                        continue
+                    if trimmed_low == prot_dir or trimmed_low.startswith(prot_dir + "\\"):
+                        prot_name = prot_dir.rsplit("\\", 1)[-1]
+                        raise PermissionError(
+                            f"[HARD-RAIL SEC-02 SECURITY PERIMETER WRITE-LOCK] Agent tool writes inside protected package directory '{prot_name}/' ('{base_low}') are strictly prohibited."
+                        )
 
         # Allow `.env.example` template inspection only when the resolved target itself is `.env.example`
         if base_low == ".env.example":
