@@ -232,7 +232,8 @@ def _match_registered_and_learned_triggers(self, prompt: str) -> Optional[Tuple[
         return ("tool_manage_sip10_shards", prompt)
 
     if any(kw in p for kw in [
-        "my telos", "telos profile", "telos gap", "update telos", "telos interview", "ideal state gap"
+        "my telos", "telos profile", "telos gap", "update telos", "telos interview", "ideal state gap",
+        "manage_telos_profile", "manage_telos_context",
     ]):
         return ("tool_manage_telos_profile", prompt)
 
@@ -271,7 +272,8 @@ def _match_registered_and_learned_triggers(self, prompt: str) -> Optional[Tuple[
     if any(kw in p for kw in [
         "shard", "shards", "google drive shards", "drive shards", "connectivity",
         "confirm identity", "who are you", "what is your identity", 
-        "show identity", "tell me about yourself", "your framework", "identify yourself"
+        "show identity", "tell me about yourself", "your framework", "identify yourself",
+        "define yourself", "introduce yourself", "describe yourself",
     ]):
         return ("tool_confirm_identity_and_shards", None)
 
@@ -322,7 +324,8 @@ def _match_registered_and_learned_triggers(self, prompt: str) -> Optional[Tuple[
         "skills in budgenius", "available gemini pro tools", "list all available gemini pro",
         "tell me what you can do", "what can you do", "what you can do",
         "what are your capabilities", "your capabilities", "agent capabilities",
-        "inspect all agent capabilities", "list capabilities", "show capabilities"
+        "inspect all agent capabilities", "list capabilities", "show capabilities",
+        "list core capabilities", "query_gemini_skills",
     ]):
         return ("tool_query_gemini_skills", prompt)
 

@@ -105,14 +105,16 @@ class BudGenius:
     def workflow(self, value: Any) -> None:
         self._workflow = value
 
-    def __init__(self, account_context: Optional[Dict[str, Any]] = None, depth: int = 0, max_depth: int = 2, event_callback: Optional[Callable[[str, Any], None]] = None, show_work: bool = False) -> None:
+    def __init__(self, account_context: Optional[Dict[str, Any]] = None, depth: int = 0, max_depth: int = 2, event_callback: Optional[Callable[[str, Any], None]] = None, show_work: bool = False, model_name: Optional[str] = None) -> None:
         self.identity = "Bud_Genius"
         self.logic_anchor = account_context or {"user": "MK-Al-Haj", "host": "MK-PC", "drive_shards": "Google Drive / Bud_Genius_500GB_Partition (500 GB)", "doctrine": "Engineering Resilient Intelligence (mkalhaj)"}
         self.depth, self.max_depth, self.event_callback, self.show_work = depth, max_depth, event_callback, show_work
         self.target_mastery, self.diagnostic_floor, self.operational_tier = 100.0, 50.0, 1
-        raw_chosen_m = (account_context.get("llm_engine") if account_context else None)
+        raw_chosen_m = model_name or (account_context.get("llm_engine") if isinstance(account_context, dict) else None)
         self._explicit_model_selected = bool(raw_chosen_m)
         self.model_name = normalize_model_name(raw_chosen_m or GEMINI_PRO_MODEL, fallback=DEFAULT_FAST_MODEL)
+        if model_name and isinstance(self.logic_anchor, dict):
+            self.logic_anchor["llm_engine"] = self.model_name
         self.adk_mode = resolve_adk_mode(runtime_context=self.logic_anchor)
         self.knowledge_vectors: List[Dict[str, Any]] = []
         self._workflow = None

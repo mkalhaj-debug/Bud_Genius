@@ -258,6 +258,7 @@ class BudGeniusWebBridge:
                 self._engine_model = norm_m
             elif isinstance(self._engine.logic_anchor, dict):
                 self._engine.logic_anchor["adk_mode"] = adk_mode
+                self._engine.adk_mode = resolve_adk_mode(runtime_context=self._engine.logic_anchor)
             return self._engine
 
     def _on_engine_event(self, event_type: str, payload: Any) -> None:

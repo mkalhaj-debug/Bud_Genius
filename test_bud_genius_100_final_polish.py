@@ -1388,6 +1388,41 @@ class TestBudGenius100FinalPolish(unittest.TestCase):
             self.assertFalse(blocked_job["accepted"])
             self.assertEqual(blocked_job["status"], "blocked")
 
+            # Real unmocked `_get_or_create_engine` + `BudGenius(model_name=...)` + `/skills` & `/telos` quick-chip flow
+            direct_kw_bot = BudGenius(model_name="gemini-4-neon")
+            self.assertEqual(direct_kw_bot.model_name, "gemini-4-neon")
+            self.assertTrue(direct_kw_bot._explicit_model_selected)
+            self.assertEqual(direct_kw_bot.logic_anchor.get("llm_engine"), "gemini-4-neon")
+
+            real_ui_engine = bridge._get_or_create_engine("gemini-4-neon", "adk-runner")
+            self.assertIsInstance(real_ui_engine, BudGenius)
+            self.assertEqual(real_ui_engine.model_name, "gemini-4-neon")
+            self.assertEqual(real_ui_engine.adk_mode, "adk-runner")
+            reused_ui_engine = bridge._get_or_create_engine("gemini-4-neon", "adk")
+            self.assertIs(reused_ui_engine, real_ui_engine)
+            self.assertEqual(reused_ui_engine.adk_mode, "adk")
+
+            import re as _re
+            slash_cmds = _re.findall(r'class="slash-chip"\s+data-command="([^"]+)"', html_txt)
+            self.assertEqual(slash_cmds, ["/doctor", "/sync", "/skills", "/telos"])
+
+            for quick_cmd in (
+                "Define yourself",
+                "query_gemini_skills list core capabilities",
+                "/skills",
+                "/telos",
+            ):
+                q_acc = bridge.send_directive(quick_cmd)
+                self.assertTrue(q_acc["accepted"])
+                q_poll = {}
+                for _ in range(80):
+                    q_poll = bridge.poll_job(q_acc["job_id"])
+                    if q_poll.get("status") in ("completed", "error"):
+                        break
+                    _time.sleep(0.025)
+                self.assertEqual(q_poll.get("status"), "completed", f"{quick_cmd} failed: {q_poll}")
+                self.assertNotIn("Directive Execution Error", q_poll.get("result", ""))
+
             # Async `send_directive` + `poll_job` on `UI_WORKER_POOL` scrubs leaked credentials via SEC-05
             async def _fake_exec(directive: str, history: list[dict] | None = None) -> str:
                 return f"Completed analysis ({directive}) with token {synthetic_key}"
