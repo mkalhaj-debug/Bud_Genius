@@ -1,4 +1,4 @@
-# Bud_Genius 2.0 (`v2.0.0-gear-certified`)
+# Bud_Genius 2.0 (`v2.0.1`)
 
 **Bud_Genius 2.0** is a Pure-Gemini, Hard-Rail-governed autonomous engineering and research workspace built on the **GEAR** architecture (**Google ADK** orchestration, **MCP** lazy tool/resource/prompt bridge, **A2A** JSON-RPC 2.0 task protocol, local **SQLite WAL** persistence, and a lightweight **`pywebview` Windows Edge WebView2 HTML5/CSS3/ES6** desktop shell).
 
@@ -14,7 +14,7 @@ All runtime telemetry, engineering calculations, storage quotas, and diagnostics
    ```powershell
    python -m pip install -r requirements.txt
    ```
-3. Copy `.env.example` to `.env` (or configure via the UI **Settings & Diagnostics** drawer) and set `GEMINI_API_KEY`:
+3. Copy `.env.example` to `.env` (or configure via the UI **Settings & Diagnostics** drawer). Bud_Genius runs **Free-First (`$0.00`)** out of the box using an unbilled `GEMINI_FREE_API_KEY` and/or local on-device Gemma (`Ollama` `gemma3:1b`), while locking any `GEMINI_PAID_API_KEY` behind single-turn Human-in-the-Loop (HITL) approval:
    ```powershell
    Copy-Item .env.example .env
    ```
@@ -49,7 +49,7 @@ python -B scripts/export_public_repo.py --dry-run
 | **Light Brain** | `Bud_Genius_Engine/Bud_Genius_Engine.py`, `Bud_Genius_Engine.py` | Lean `<= 650`-line orchestrator (`<= 700` hard ceiling) + `<= 130`-line PEP 562 root shim with 100% singleton parity (`DEF-01`). |
 | **ADK Orchestrator** | `Bud_Genius_Engine/adk_orchestrator.py`, `_adk_native_runtime.py` | Sequential & parallel multi-agent execution (`<= 700` lines) supporting native upstream `google.adk` (`BUD_ADK_MODE=adk`, default) and local Hard-Rail fallback (`BUD_ADK_MODE=adk-runner`). |
 | **Hard-Rail MCP Bridge** | `Bud_Genius_Engine/mcp_bridge.py`, `tools/tools_manifest.json` | Zero-eager registration of `102` domain tools across `tools/*.py`, `102` externalized Markdown skills (`skills/`), and `5` cognitive framework prompts. |
-| **Cost & Model Router** | `Bud_Genius_Engine/gemini_cost_router.py` | Four-tier routing: Tier-0 `$0.00` local Ollama for non-tool background turns (`BUD_TIER0_LOCAL_BACKGROUND=1`), Tier-1 `gemini-3.5-flash-lite`, Tier-2 `gemini-4-hydrogen` / `gemini-4-neon`, and gated Tier-3 `gemini-4-carbon`, backed by a local SQLite daily spend circuit breaker. |
+| **Free-First & Cost Router** | `Bud_Genius_Engine/free_quota_governor.py`, `gemini_cost_router.py` | Antigravity-style `$0.00` Free-First waterfall (`GEMINI_FREE_API_KEY` cascade across `gemini-3.5-flash-lite` -> `gemini-4-hydrogen` -> `gemini-4-neon` + automatic `$0.00` local on-device Gemma via `Ollama` `gemma3:1b`), single-turn HITL gate before `GEMINI_PAID_API_KEY`, and local SQLite spend circuit breaker. |
 | **Desktop WebView2 Shell** | `bud_genius_ui.py`, `ui_web/` | Self-contained dark-mode HTML5/CSS3/ES6 frontend (`style-src 'self'; script-src 'self'`, zero external CDNs, zero Tkinter, zero Node/Electron/Tauri) over asynchronous `UI_WORKER_POOL`. |
 | **Local WAL & 500.00 GiB Drive Guard** | `Bud_Genius_Engine/sqlite_state_store.py`, `storage_partition_guard.py`, `unified_ecosystem_sync.py` | Local-only SQLite WAL (`%LOCALAPPDATA%\BudGenius\data\bud_genius_state.db`), staged `VACUUM INTO` cold snapshots, and atomic JSON mobile continuity envelopes (`0` `.db-wal`/`.db-shm` files on Google Drive). |
 
@@ -68,7 +68,8 @@ python -B scripts/export_public_repo.py --dry-run
 ## Environment Variables
 
 See `.env.example` for all supported variables:
-- `GEMINI_API_KEY` — Google Gemini API key (stored owner-only; never echoed by UI/API bridges).
+- `GEMINI_FREE_API_KEY` — Optional unbilled Google AI Studio Free-Tier API key (`$0.00` automatic multi-bucket cascade; when omitted, Bud_Genius auto-routes free turns to local on-device Gemma via `Ollama`).
+- `GEMINI_PAID_API_KEY` (and legacy `GEMINI_API_KEY`) — Paid Gemini API key (stored owner-only, never echoed by UI/API bridges, and strictly locked behind single-turn HITL approval before any billed spillover).
 - `BUD_ADK_MODE` — `"adk"` (default; binds upstream `google.adk` when installed with automatic safe fallback) or `"adk-runner"` (built-in deterministic Hard-Rail runner).
 - `BUD_TIER0_LOCAL_BACKGROUND` — `"1"` (default) routes non-tool, non-grounded background tasks to local Ollama (`127.0.0.1:11434`) before Tier-1 cloud fallback.
 - `BUD_APPDATA_DIR`, `BUD_TOOL_OUTPUT_DIR`, `BUD_GDRIVE_PARTITION_DIR`, `BUD_SQLITE_DB_PATH` — optional local runtime and `500.00 GiB` snapshot partition overrides.

@@ -4,13 +4,15 @@ All notable changes to **Bud_Genius 2.0** are documented in this file using metr
 
 ---
 
-## [2.0.1] - 2026-12-25
-
-### Changed
-- **Legacy Symbol Retirement (`P-01`):** Removed legacy `insert_rich_markdown_into_tk_text` re-exports from root `Bud_Genius_Engine.py`, `Bud_Genius_Engine/__init__.py`, and `Bud_Genius_Engine/Bud_Genius_Engine.py`, and retired the duplicate `antigravity-argon-platform` skill alias in favor of canonical `antigravity-platform` (`102` `MCP_BRIDGE` tools and `102` externalized skills).
+## [2.0.1] - 2026-12-27
 
 ### Added
+- **Antigravity-Style Free-First Quota Maximizer & HITL Paid-APK Gate (`Bud_Genius_Engine/free_quota_governor.py`):** Enforced `$0.00` Free-First routing across unbilled `GEMINI_FREE_API_KEY` buckets (`gemini-3.5-flash-lite` -> `gemini-4-hydrogen` -> `gemini-4-neon`) and automatic `$0.00` local on-device Gemma (`Ollama` `gemma3:1b` with `12.0 s` cold-boot readiness and UI background warm-up), while isolating `GEMINI_PAID_API_KEY` (and legacy `GEMINI_API_KEY`) behind mandatory single-turn Human-in-the-Loop (HITL) approval (`Use Paid APK (This Turn Only)`, `Answer Free on Local Gemma ($0.00)`, `Stay Free (Cancel)`).
 - **Continuous Integration & Governance Docs (`P-02`):** Added GitHub Actions workflow `.github/workflows/ci.yml` (cross-platform `ubuntu-latest` + `windows-latest` bytecode compilation, `DEF-02` SHA-256 kernel verification, spec-vs-code drift check, zero-leak public export check, and all 7 regression suites under `-W error::ResourceWarning`), `SECURITY.md`, and `CHANGELOG.md`.
+
+### Changed
+- **WebView2 Shell Parity & Markdown Polish (`ui_web/`):** Added live top-bar `Quota:` status pill, dual write-only `GEMINI_FREE_API_KEY` / `GEMINI_PAID_API_KEY` settings fields, optional `model_name` constructor override support across `BudGenius`, `/skills` and `/telos` quick-command dispatch, and recursive inline-code Markdown rendering inside bold/italic spans.
+- **Legacy Symbol Retirement (`P-01`):** Removed legacy `insert_rich_markdown_into_tk_text` re-exports from root `Bud_Genius_Engine.py`, `Bud_Genius_Engine/__init__.py`, and `Bud_Genius_Engine/Bud_Genius_Engine.py`, and retired the duplicate `antigravity-argon-platform` skill alias in favor of canonical `antigravity-platform` (`102` `MCP_BRIDGE` tools and `102` externalized skills).
 
 ---
 
