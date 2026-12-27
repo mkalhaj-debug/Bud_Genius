@@ -68,7 +68,7 @@
       const tok = match[0];
       if (tok.startsWith("**") && tok.endsWith("**")) {
         const strong = document.createElement("strong");
-        strong.textContent = tok.slice(2, -2);
+        appendSafeInlineRuns(strong, tok.slice(2, -2));
         parent.appendChild(strong);
       } else if (tok.startsWith("`") && tok.endsWith("`")) {
         const code = document.createElement("code");
@@ -77,7 +77,7 @@
         parent.appendChild(code);
       } else if (tok.startsWith("*") && tok.endsWith("*")) {
         const em = document.createElement("em");
-        em.textContent = tok.slice(1, -1);
+        appendSafeInlineRuns(em, tok.slice(1, -1));
         parent.appendChild(em);
       } else if (tok.startsWith("[")) {
         const closeBracket = tok.indexOf("](");
@@ -258,7 +258,7 @@
     return container;
   }
 
-  function appendChatMessage(role, content, metaLabel = "") {
+  function appendChatMessage(role, content, metaLabel = "", pendingSpillover = null) {
     const welcome = el("welcome-panel");
     if (welcome) welcome.classList.add("hidden");
 
@@ -288,12 +288,63 @@
       bubble.textContent = String(content || "");
     } else {
       bubble.appendChild(buildSafeMarkdownFragment(content));
+      if (pendingSpillover && pendingSpillover.spillover_id) {
+        bubble.appendChild(buildHitlActionBar(pendingSpillover));
+      }
     }
 
     row.appendChild(meta);
     row.appendChild(bubble);
     stream.appendChild(row);
     stream.scrollTop = stream.scrollHeight;
+  }
+
+  function buildHitlActionBar(pendingSpillover) {
+    const bar = document.createElement("div");
+    bar.className = "hitl-action-bar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "Paid API spillover approval controls");
+    const sid = String(pendingSpillover.spillover_id || "");
+
+    const choices = [
+      { label: "Use Paid APK (This Turn Only)", decision: "approve_paid_once", cls: "btn-hitl-paid" },
+      { label: "Answer Free on Local Gemma ($0.00)", decision: "use_local_free", cls: "btn-hitl-free" },
+      { label: "Stay Free (Cancel)", decision: "cancel", cls: "btn-hitl-cancel" },
+    ];
+
+    choices.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = item.cls;
+      btn.textContent = item.label;
+      btn.setAttribute("aria-label", item.label);
+      btn.addEventListener("click", () => submitHitlDecision(sid, item.decision, bar));
+      bar.appendChild(btn);
+    });
+    return bar;
+  }
+
+  async function submitHitlDecision(spilloverId, decision, barNode) {
+    if (state.busy || !hasBridge()) return;
+    if (barNode) {
+      Array.from(barNode.querySelectorAll("button")).forEach((b) => {
+        b.disabled = true;
+      });
+    }
+    setBusyState(true, "Applying HITL quota choice...");
+    try {
+      const res = await callBridge("resolve_paid_spillover", spilloverId, decision);
+      if (!res || !res.accepted) {
+        setBusyState(false);
+        appendChatMessage("assistant", `🛑 ${res && res.error ? res.error : "HITL choice rejected."}`);
+        return;
+      }
+      state.activeJobId = res.job_id;
+      pollActiveJob(res.job_id);
+    } catch (err) {
+      setBusyState(false);
+      appendChatMessage("assistant", `⚠️ HITL communication error: ${err.message || err}`);
+    }
   }
 
   function setBusyState(busy, stageText = "Routing directive...") {
@@ -359,6 +410,7 @@
   function updateBootstrapPills(boot) {
     if (!boot) return;
     const modelPill = el("pill-model");
+    const quotaPill = el("pill-quota");
     const adkPill = el("pill-adk");
     const drivePill = el("pill-drive");
     const mobPill = el("pill-mobile");
@@ -366,6 +418,12 @@
     const regLbl = el("registry-summary-lbl");
 
     if (modelPill) modelPill.textContent = `Model: ${boot.active_model || "gemini-4-hydrogen"}`;
+    if (quotaPill && boot.quota_status) {
+      const qs = boot.quota_status;
+      quotaPill.textContent = qs.pill_label || "Quota: Free Primary ($0.00)";
+      quotaPill.classList.toggle("healthy", Boolean(qs.healthy));
+      quotaPill.classList.toggle("warn", !qs.healthy);
+    }
     if (adkPill) {
       const req = boot.adk_mode || "adk";
       const eff = boot.effective_adk_mode || req;
@@ -435,8 +493,17 @@
     setBusyState(false);
     const elapsedMs = Number(job.elapsed_ms || 0);
     const timeTag = elapsedMs >= 1000 ? `${(elapsedMs / 1000).toFixed(2)} s` : `${Math.round(elapsedMs)} ms`;
-    const metaTag = `${job.model || "Gemini"} • ${timeTag}`;
-    appendChatMessage("assistant", job.result || "(No output returned.)", metaTag);
+    const isHitl = job.status === "awaiting_paid_hitl";
+    const metaTag = isHitl ? `HITL Safeguard • ${timeTag}` : `${job.model || "Gemini"} • ${timeTag}`;
+    appendChatMessage(
+      "assistant",
+      job.result || "(No output returned.)",
+      metaTag,
+      isHitl ? job.pending_spillover : null
+    );
+    if (hasBridge()) {
+      callBridge("get_bootstrap_state").then(updateBootstrapPills).catch(() => {});
+    }
   }
 
   async function pollActiveJob(jobId) {
@@ -510,12 +577,17 @@
       if (cfg) {
         if (el("cfg-model") && cfg.llm_engine) el("cfg-model").value = cfg.llm_engine;
         if (el("cfg-adk-mode") && cfg.adk_mode) el("cfg-adk-mode").value = cfg.adk_mode;
+        if (el("cfg-paid-policy") && cfg.paid_spillover_policy) el("cfg-paid-policy").value = cfg.paid_spillover_policy;
         if (el("cfg-tier0-ollama")) el("cfg-tier0-ollama").checked = Boolean(cfg.tier0_local_background);
         if (el("cfg-output-root")) el("cfg-output-root").value = cfg.tool_output_root || "";
         if (el("cfg-drive-dir")) el("cfg-drive-dir").value = cfg.gdrive_partition_dir || "";
+        if (el("cfg-free-api-key")) {
+          el("cfg-free-api-key").value = "";
+          el("cfg-free-api-key").placeholder = cfg.free_api_key_placeholder || "Paste unbilled Free-Tier AI Studio API key ($0.00)";
+        }
         if (el("cfg-api-key")) {
           el("cfg-api-key").value = "";
-          el("cfg-api-key").placeholder = cfg.api_key_placeholder || "Paste GEMINI_API_KEY";
+          el("cfg-api-key").placeholder = cfg.api_key_placeholder || "Paste Paid Gemini API key (optional • HITL-gated)";
         }
       }
     } catch (_) {}
@@ -642,7 +714,7 @@
       });
     }
 
-    [el("btn-open-settings-top"), el("btn-open-settings-side"), el("pill-model")].forEach((btn) => {
+    [el("btn-open-settings-top"), el("btn-open-settings-side"), el("pill-model"), el("pill-quota")].forEach((btn) => {
       if (btn) btn.addEventListener("click", openSettingsModal);
     });
     if (el("btn-close-settings")) {
@@ -663,12 +735,15 @@
         const payload = {
           llm_engine: el("cfg-model") ? el("cfg-model").value : "gemini-4-hydrogen",
           adk_mode: el("cfg-adk-mode") ? el("cfg-adk-mode").value : "adk",
+          paid_spillover_policy: el("cfg-paid-policy") ? el("cfg-paid-policy").value : "hitl_per_turn",
           tier0_local_background: el("cfg-tier0-ollama") ? el("cfg-tier0-ollama").checked : true,
-          gemini_api_key: el("cfg-api-key") ? el("cfg-api-key").value : "",
+          gemini_free_api_key: el("cfg-free-api-key") ? el("cfg-free-api-key").value : "",
+          gemini_paid_api_key: el("cfg-api-key") ? el("cfg-api-key").value : "",
           tool_output_root: el("cfg-output-root") ? el("cfg-output-root").value : "",
           gdrive_partition_dir: el("cfg-drive-dir") ? el("cfg-drive-dir").value : "",
         };
         const saved = await callBridge("save_settings", payload);
+        if (el("cfg-free-api-key")) el("cfg-free-api-key").value = "";
         if (el("cfg-api-key")) el("cfg-api-key").value = "";
         if (el("settings-save-feedback")) {
           el("settings-save-feedback").textContent = saved && saved.saved ? "Saved ✓" : "Save error";

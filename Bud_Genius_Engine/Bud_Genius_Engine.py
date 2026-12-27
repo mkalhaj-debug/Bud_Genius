@@ -34,6 +34,7 @@ from .herdr_bridge import HERDR_BRIDGE_SKILL, HERDR_REPORTER, HerdrAgentReporter
 from .host_vitals import _get_budgenius_appdata_dir, check_live_internet_connectivity, get_local_machine_idle_seconds
 from . import intent_fastpath as _fastpath
 from .gemini_cost_router import GEMINI_SPEND_BREAKER, STATIC_OPERATIONAL_MANDATES, TIER_0_LOCAL_FREE, apply_strict_json_schema_if_required, build_background_flex_or_batch_options, classify_gemini_failure_detailed, execute_with_deterministic_retry, is_local_ollama_available, preserve_thought_signatures_in_history, select_tiered_models_for_directive, should_route_tier0_local_ollama, stabilize_tool_declarations_for_cache, try_execute_tier0_local_background, validate_gemini4_thinking_config
+from .free_quota_governor import FREE_ELIGIBLE_MODEL_CASCADE, FREE_QUOTA_GOVERNOR, FreeFirstQuotaGovernor, ensure_local_ollama_serving, execute_operator_hitl_command_async, resolve_post_free_waterfall_async, run_free_local_ollama_turn
 from .mcp_bridge import HardRailMCPBridge, MCP_BRIDGE, MCP_SDK_AVAILABLE
 from .runtime_security_shields import TurnTaintTracker, get_budgenius_logger, safe_urlopen
 _ENGINE_LOGGER = get_budgenius_logger("engine")
@@ -117,20 +118,21 @@ class BudGenius:
             self.logic_anchor["llm_engine"] = self.model_name
         self.adk_mode = resolve_adk_mode(runtime_context=self.logic_anchor)
         self.knowledge_vectors: List[Dict[str, Any]] = []
-        self._workflow = None
-
-        self.api_key = resolve_gemini_api_key()
-        if self.api_key and not os.environ.get("GEMINI_API_KEY") and not os.environ.get("GOOGLE_API_KEY"):
-            os.environ["GEMINI_API_KEY"] = self.api_key
-
+        self._workflow, self._last_pending_spillover = None, None
+        anc = self.logic_anchor if isinstance(self.logic_anchor, dict) else {}
+        self._quota_gov = anc.get("quota_governor") or FREE_QUOTA_GOVERNOR
+        creds = self._quota_gov.resolve_credentials(settings_path=anc.get("settings_path"), env_path=anc.get("env_path"))
+        self._approved_paid_key = str(anc.get("approved_paid_api_key") or "").strip() or None
+        self.free_api_key, self.paid_api_key = creds["free_api_key"], creds["paid_api_key"]
+        self._paid_spillover_policy = creds["paid_spillover_policy"]
+        self.api_key = self._approved_paid_key or self.free_api_key
         self.genai_client = None
         if GENAI_AVAILABLE and self.api_key:
             try:
-                init_timeout = get_recommended_timeout_ms(self.model_name, default_ms=18000)
-                self.genai_client = _create_genai_client(self.api_key, timeout_ms=init_timeout, max_attempts=1, model_id=self.model_name)
+                self.genai_client = _create_genai_client(self.api_key, timeout_ms=get_recommended_timeout_ms(self.model_name, default_ms=18000), max_attempts=1, model_id=self.model_name)
             except Exception as init_err:
                 _ENGINE_LOGGER.debug("GenAI client initialization fallback: %s", init_err)
-                self.genai_client = None
+        self._init_genai_client = self.genai_client
 
     def get_adk_runtime_info(self) -> Dict[str, Any]:
         return get_active_adk_runtime_info(runtime_context=self.logic_anchor)
@@ -238,29 +240,12 @@ class BudGenius:
 
     async def _node_process_and_integrate(self, state: AgentState) -> Dict[str, Any]:
         objective = state.get("objective", "")
-        obj_lower = objective.lower()
-        analytical_rigor: Dict[str, Any] = {}
-        synthesized_text = None
-
-        if any(w in obj_lower for w in ("smell", "color", "taste", "sound", "feel")) and any(
-            w in obj_lower for w in ("number", "digit", "letter", "shape", "7", "seven", "synesthesia")
-        ):
-            analytical_rigor = {
-                "domain": "Cross-Modal Cognitive Science / Grapheme-Color & Olfactory Synesthesia",
-                "category_error_resolution": "Maps cross-modal category probe to Grapheme-Color & Lexemic-Olfactory Synesthesia.",
-                "statistical_baseline": "Digit 7 maps statistically to green (~38%) and sharp citrus/botanical olfactory profiles.",
-            }
-            synthesized_text = (
-                "An abstract integer like **7** emits neither photons nor volatile aromatic molecules, "
-                "but in **grapheme-color and olfactory synesthesia** studies (Eagleman, Simner), **7** maps "
-                "predominantly to **emerald green**—translating cross-modally to **crisp lime zest, crushed botanicals, and clean ozone**."
-            )
+        obj_lower, analytical_rigor, synthesized_text = objective.lower(), {}, None
+        if any(w in obj_lower for w in ("smell", "color", "taste", "sound", "feel")) and any(w in obj_lower for w in ("number", "digit", "letter", "shape", "7", "seven", "synesthesia")):
+            analytical_rigor = {"domain": "Cross-Modal Cognitive Science / Grapheme-Color & Olfactory Synesthesia", "category_error_resolution": "Maps cross-modal category probe to Grapheme-Color & Lexemic-Olfactory Synesthesia.", "statistical_baseline": "Digit 7 maps statistically to green (~38%) and sharp citrus/botanical olfactory profiles."}
+            synthesized_text = "An abstract integer like **7** emits neither photons nor volatile aromatic molecules, but in **grapheme-color and olfactory synesthesia** studies (Eagleman, Simner), **7** maps predominantly to **emerald green**—translating cross-modally to **crisp lime zest, crushed botanicals, and clean ozone**."
         elif any(w in obj_lower for w in ("trading", "alpaca", "portfolio", "markowitz", "kelly criterion", "var", "cvar")):
-            analytical_rigor = {
-                "domain": "Doctoral Quantitative Finance, Microstructure & Mathematical Risk Management",
-                "category_error_resolution": "Decomposes order routing into pre-trade circuit breakers & fractional Kelly sizing.",
-                "statistical_baseline": "Markowitz Mean-Variance, Fractional Kelly (f* <= 5%), 95% 1-day VaR & CVaR.",
-            }
+            analytical_rigor = {"domain": "Doctoral Quantitative Finance, Microstructure & Mathematical Risk Management", "category_error_resolution": "Decomposes order routing into pre-trade circuit breakers & fractional Kelly sizing.", "statistical_baseline": "Markowitz Mean-Variance, Fractional Kelly (f* <= 5%), 95% 1-day VaR & CVaR."}
 
         new_mastery = await self._process_and_integrate(state.get("knowledge_vectors", []), max(float(state.get("mastery_index", self.diagnostic_floor)), self.diagnostic_floor))
         final_score = max(new_mastery, 100.0 if analytical_rigor else new_mastery)
@@ -368,6 +353,10 @@ class BudGenius:
                 HERDR_REPORTER.report_state("idle", resume_argv=["budgenius"])
 
     async def _execute_directive_core(self, objective: str, history: Optional[List[Dict[str, Any]]] = None) -> str:
+        self._last_pending_spillover = None
+        hitl_cmd_out = await execute_operator_hitl_command_async(self, objective)
+        if hitl_cmd_out is not None:
+            return hitl_cmd_out
         hard_rail_verdict = RESILIENT_GOVERNANCE.evaluate_pre_execution_hard_rails(objective)
         if not hard_rail_verdict.get("allowed", True):
             return hard_rail_verdict.get("response", "🛑 Hard-Rail Doctrine Blocked Execution.")
@@ -386,7 +375,8 @@ class BudGenius:
             "handover_context": {"prior_tool": TASK_HANDOVER.last_tool, "prior_artifacts": list(TASK_HANDOVER.last_artifacts)},
         }
         state_result: Dict[str, Any] = {}
-        if self.workflow and (is_explicit_benchmark or not self.genai_client or self.depth > 0):
+        has_cloud_or_hitl = bool(self.genai_client or self.free_api_key or self.paid_api_key)
+        if self.workflow and (is_explicit_benchmark or not has_cloud_or_hitl or self.depth > 0):
             try:
                 state_result = await self.workflow.ainvoke(initial_state)
             except Exception as wf_err:
@@ -423,6 +413,7 @@ class BudGenius:
             return t0_out
 
         last_error_str = None
+        injected_client = (self.genai_client is not None and self.genai_client is not self._init_genai_client)
         if self.genai_client:
             chat_history = preserve_thought_signatures_in_history(
                 trim_chat_history_for_gemini(history, max_turns=16, max_msg_chars=2400, max_total_chars=18000)
@@ -448,12 +439,15 @@ class BudGenius:
 
             system_instruction = GearHardRailCallbacks.build_hardened_system_instruction(STATIC_OPERATIONAL_MANDATES, rigor_ctx)
             inbound_framed_msg = GearHardRailCallbacks.frame_inbound_message(resolved_objective, source=str(anchor.get("source", "user_input")))
-            _, active_models, tier_meta = select_tiered_models_for_directive(
-                resolved_objective, primary_model=self.model_name, model_explicitly_selected=getattr(self, "_explicit_model_selected", False),
-                escalate_frontier=bool(anchor.get("escalate_frontier")), is_background=is_bg,
-            )
-            if not active_models and not tier_meta.get("allowed", True):
-                return f"⏸️ **Gemini Spend Circuit Breaker Throttled Background Task**: `{tier_meta.get('reason')}`"
+            if injected_client or self._approved_paid_key:
+                _, active_models, tier_meta = select_tiered_models_for_directive(
+                    resolved_objective, primary_model=self.model_name, model_explicitly_selected=getattr(self, "_explicit_model_selected", False),
+                    escalate_frontier=bool(anchor.get("escalate_frontier")), is_background=is_bg,
+                )
+                if not active_models and not tier_meta.get("allowed", True):
+                    return f"⏸️ **Gemini Spend Circuit Breaker Throttled Background Task**: `{tier_meta.get('reason')}`"
+            else:
+                active_models = self._quota_gov.build_free_model_candidates(self.model_name, has_tools=bool(turn_tools))
             base_kw = apply_strict_json_schema_if_required({"system_instruction": system_instruction, **build_background_flex_or_batch_options(is_background=is_bg)}, response_schema=anchor.get("response_schema"))
             cfg_tools = types.GenerateContentConfig(tools=turn_tools if turn_tools else None, **base_kw)
             cfg_plain = types.GenerateContentConfig(**base_kw)
@@ -461,7 +455,7 @@ class BudGenius:
             for m in active_models:
                 try:
                     is_gemma = m.lower().startswith("gemma-")
-                    if is_gemma and turn_tools:
+                    if is_gemma and turn_tools and (injected_client or self._approved_paid_key):
                         continue
                     thinking_cfg = None if is_gemma else validate_gemini4_thinking_config(
                         m, _select_gemini_thinking_config(resolved_objective, str(anchor.get("thinking_depth", "")), model_id=m)
@@ -548,22 +542,24 @@ class BudGenius:
                 except Exception as e:
                     verdict = getattr(e, "_gemini_retry_verdict", None) or classify_gemini_failure_detailed(m, e)
                     last_error_str = str(verdict.get("message") or f"{m}: {e}")
+                    if verdict.get("http_code") == 402 and self.free_api_key and not self._approved_paid_key:
+                        self._quota_gov.quarantine_paid_key(self.free_api_key, reason=last_error_str)
+                        if not self.paid_api_key:
+                            self.paid_api_key = self.free_api_key
+                        self.free_api_key = None
+                        break
                     if verdict.get("fail_fast_all_models"):
                         break
                     if _is_model_unhealthy(m):
                         continue
 
-            if last_error_str and "API_KEY_INVALID" not in last_error_str:
-                try:
-                    local_hit = await asyncio.to_thread(
-                        GearHardRailCallbacks.run_local_ollama_fallback, system_instruction, inbound_framed_msg
-                    )
-                    if local_hit:
-                        local_reply, local_tag = local_hit
-                        TASK_HANDOVER.record_handover(objective, f"ollama:{local_tag}", local_reply)
-                        return f"{local_reply}\n\n*(Answered via local on-device `{local_tag}` fallback while Gemini cloud capacity recovers.)*"
-                except Exception as ollama_err:
-                    _ENGINE_LOGGER.debug("Local Ollama failover unavailable: %s", ollama_err)
+        post_free_out = await resolve_post_free_waterfall_async(
+            self, objective=objective, resolved_objective=resolved_objective, history=history, anchor=anchor, is_bg=is_bg,
+            injected_client=injected_client, last_error_str=last_error_str, system_instruction=STATIC_OPERATIONAL_MANDATES,
+            inbound_framed_msg=GearHardRailCallbacks.frame_inbound_message(resolved_objective, source=str(anchor.get("source", "user_input"))), handover_mgr=TASK_HANDOVER,
+        )
+        if post_free_out is not None:
+            return post_free_out
 
         if is_compound:
             compound_out = await self._execute_compound_handover(resolved_objective, history=history)

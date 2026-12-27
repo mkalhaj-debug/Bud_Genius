@@ -210,6 +210,7 @@ PROTECTED_SECURITY_MODULE_FILES = frozenset({
     "storage_partition_guard.py",
     "instinct_whatsapp_hardrail.py",
     "gemini_cost_router.py",
+    "free_quota_governor.py",
     "_adk_native_runtime.py",
     "_adk_payload_guards.py",
     "_domain_runtime_helpers.py",

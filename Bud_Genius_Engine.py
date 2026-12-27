@@ -70,6 +70,8 @@ from Bud_Genius_Engine.Bud_Genius_Engine import (  # noqa: F401
     preserve_thought_signatures_in_history, apply_strict_json_schema_if_required, classify_gemini_failure_detailed,
     execute_with_deterministic_retry, resolve_production_api_version, set_background_learning_paused, is_background_learning_paused,
     IMPLICIT_PREFIX_CACHE_MIN_TOKENS, estimate_implicit_cache_eligibility,
+    FREE_ELIGIBLE_MODEL_CASCADE, FREE_QUOTA_GOVERNOR, FreeFirstQuotaGovernor,
+    ensure_local_ollama_serving, run_free_local_ollama_turn,
     detect_high_confidence_callback_threats, truncate_tool_result_preserving_markers,
     StandaloneDriveMobileClient, build_mobile_agent_card, ensure_self_signed_mobile_tls_cert,
     get_mobile_bridge_status, start_mobile_bridge, stop_mobile_bridge, resolve_mobile_drive_sync_dirs,

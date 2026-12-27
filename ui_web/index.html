@@ -66,6 +66,9 @@
           <button id="pill-model" type="button" class="status-pill accent" aria-label="Active Gemini model, click to open settings">
             Model: gemini-4-hydrogen
           </button>
+          <button id="pill-quota" type="button" class="status-pill healthy" aria-label="Active quota mode, click to configure Free and Paid API keys">
+            Quota: Free Primary ($0.00)
+          </button>
           <span id="pill-adk" class="status-pill" role="status">ADK: adk</span>
         </div>
 
@@ -176,15 +179,35 @@
           </div>
 
           <div class="field-group">
-            <label for="cfg-api-key" class="field-label">Gemini API Key (Write-Only • Stored Owner-Only in .env)</label>
+            <label for="cfg-free-api-key" class="field-label">Free-Tier Gemini API Key ($0.00 Primary • Unbilled AI Studio Project)</label>
+            <input
+              id="cfg-free-api-key"
+              type="password"
+              class="field-input"
+              autocomplete="off"
+              placeholder="Paste unbilled Free-Tier AI Studio API key ($0.00)"
+              aria-label="Free-Tier Gemini API Key"
+            >
+          </div>
+
+          <div class="field-group">
+            <label for="cfg-api-key" class="field-label">Paid Gemini API Key (BYOK • Locked Behind HITL Approval Until Free Quota Ends)</label>
             <input
               id="cfg-api-key"
               type="password"
               class="field-input"
               autocomplete="off"
-              placeholder="Paste GEMINI_API_KEY to update (leave blank to keep current)"
-              aria-label="Gemini API Key"
+              placeholder="Paste Paid Gemini API key (optional • HITL-gated)"
+              aria-label="Paid Gemini API Key"
             >
+          </div>
+
+          <div class="field-group">
+            <label for="cfg-paid-policy" class="field-label">Paid APK Spillover Safeguard (Human-in-the-Loop Gate)</label>
+            <select id="cfg-paid-policy" class="field-input" aria-label="Paid APK Spillover Safeguard">
+              <option value="hitl_per_turn">Warn &amp; Ask Me Every Time (HITL Approval Required Before Paid APK)</option>
+              <option value="free_only">Hard Free-Only Lock ($0.00 • Never Prompt Paid, Auto-Use Local Gemma)</option>
+            </select>
           </div>
 
           <div class="field-group">

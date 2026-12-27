@@ -22,15 +22,18 @@ from typing import Any, Dict, List, Optional
 
 from Bud_Genius_Engine import (
     DEFAULT_FAST_MODEL,
+    FREE_QUOTA_GOVERNOR,
     GEMINI_PRO_SKILLS_REGISTRY,
     MCP_BRIDGE,
     STORAGE_PARTITION_GUARD,
     UI_SELECTABLE_MODELS,
     UI_WORKER_POOL,
     BudGenius,
+    FreeFirstQuotaGovernor,
     assert_path_not_secret_or_restricted,
     atomic_read_json,
     atomic_write_json,
+    ensure_local_ollama_serving,
     enforce_owner_only_file_permissions,
     get_active_adk_runtime_info,
     get_budgenius_logger,
@@ -167,6 +170,8 @@ class BudGeniusWebBridge:
     _MAX_CHAT_HISTORY = 32
     _SECRET_CFG_KEYS = frozenset({
         "gemini_api_key",
+        "gemini_free_api_key",
+        "gemini_paid_api_key",
         "google_api_key",
         "api_key",
         "bud_smtp_password",
@@ -180,11 +185,13 @@ class BudGeniusWebBridge:
         *,
         settings_path: Optional[str] = None,
         env_path: Optional[str] = None,
+        quota_governor: Optional[FreeFirstQuotaGovernor] = None,
     ) -> None:
         self._lock = threading.RLock()
         self._window: Optional[Any] = None
         self._explicit_settings_path = os.path.abspath(settings_path) if settings_path else None
         self._explicit_env_path = os.path.abspath(env_path) if env_path else None
+        self._quota_gov: FreeFirstQuotaGovernor = quota_governor or FREE_QUOTA_GOVERNOR
         self._jobs: "OrderedDict[str, Dict[str, Any]]" = OrderedDict()
         self._history: List[Dict[str, str]] = []
         self._engine: Optional[BudGenius] = None
@@ -207,9 +214,13 @@ class BudGeniusWebBridge:
         cfg = atomic_read_json(self._resolve_settings_path(), default={})
         return dict(cfg) if isinstance(cfg, dict) else {}
 
-    def _persist_api_key_to_env(self, raw_key: str) -> None:
-        clean_key = raw_key.strip()
-        if not clean_key or "\n" in clean_key or "\r" in clean_key:
+    def _persist_env_keys(self, key_updates: Dict[str, str]) -> None:
+        cleaned_updates: Dict[str, str] = {}
+        for var_k, raw_v in key_updates.items():
+            cv = str(raw_v or "").strip()
+            if cv and "\n" not in cv and "\r" not in cv and "•" not in cv and not cv.startswith("[SEC-05"):
+                cleaned_updates[var_k] = cv
+        if not cleaned_updates:
             return
         env_file = self._resolve_env_path()
         os.makedirs(os.path.dirname(env_file), exist_ok=True)
@@ -217,26 +228,28 @@ class BudGeniusWebBridge:
         if os.path.isfile(env_file):
             with open(env_file, "r", encoding="utf-8", errors="replace") as ef:
                 for ln in ef:
-                    if not ln.strip().startswith("GEMINI_API_KEY="):
-                        kept_lines.append(ln if ln.endswith("\n") else f"{ln}\n")
-        kept_lines.append(f"GEMINI_API_KEY={clean_key}\n")
+                    stripped = ln.strip()
+                    if any(stripped.startswith(f"{vk}=") for vk in cleaned_updates):
+                        continue
+                    kept_lines.append(ln if ln.endswith("\n") else f"{ln}\n")
+        for vk, cv in cleaned_updates.items():
+            kept_lines.append(f"{vk}={cv}\n")
         with open(env_file, "w", encoding="utf-8", newline="\n") as ef:
             ef.writelines(kept_lines)
         enforce_owner_only_file_permissions(env_file)
-        if self._explicit_env_path is None:
-            os.environ["GEMINI_API_KEY"] = clean_key
+        if self._explicit_env_path is None and "GEMINI_FREE_API_KEY" in cleaned_updates:
+            os.environ["GEMINI_FREE_API_KEY"] = cleaned_updates["GEMINI_FREE_API_KEY"]
+
+    def _resolve_active_creds(self) -> Dict[str, Any]:
+        return self._quota_gov.resolve_credentials(
+            settings_path=self._resolve_settings_path(),
+            env_path=self._resolve_env_path(),
+            ignore_process_env=(self._explicit_env_path is not None),
+        )
 
     def _has_configured_api_key(self) -> bool:
-        if self._explicit_env_path is not None:
-            if os.path.isfile(self._explicit_env_path):
-                with open(self._explicit_env_path, "r", encoding="utf-8", errors="replace") as ef:
-                    for ln in ef:
-                        if ln.strip().startswith("GEMINI_API_KEY="):
-                            val = ln.split("=", 1)[1].strip().strip("\"'")
-                            if val and not val.lower().startswith("your_"):
-                                return True
-            return False
-        return bool(resolve_gemini_api_key())
+        creds = self._resolve_active_creds()
+        return bool(creds["free_key_configured"] or creds["paid_key_configured"])
 
     def _get_or_create_engine(self, model_name: str, adk_mode: str) -> BudGenius:
         norm_m = normalize_model_name(model_name, fallback=DEFAULT_FAST_MODEL)
@@ -248,6 +261,9 @@ class BudGeniusWebBridge:
                     "adk_mode": adk_mode,
                     "units": "metric",
                     "source": "desktop_webview_ui",
+                    "settings_path": self._resolve_settings_path(),
+                    "env_path": self._resolve_env_path(),
+                    "quota_governor": self._quota_gov,
                 }
                 self._engine = BudGenius(
                     account_context=ctx,
@@ -327,6 +343,17 @@ class BudGeniusWebBridge:
         )
         tier0_enabled = bool(cfg.get("tier0_local_background", tier0_default))
 
+        quota_pill = self._quota_gov.get_quota_pill_status(
+            settings_path=self._resolve_settings_path(),
+            env_path=self._resolve_env_path(),
+        )
+        if (
+            self._explicit_settings_path is None
+            and not quota_pill.get("free_key_configured")
+            and quota_pill.get("local_ollama_installed")
+            and not quota_pill.get("local_ollama_live")
+        ):
+            UI_WORKER_POOL.submit(ensure_local_ollama_serving, 12.0)
         payload = {
             "app_title": "Bud_Genius 2.0",
             "active_model": active_model,
@@ -341,6 +368,7 @@ class BudGeniusWebBridge:
             "tools_count": len(MCP_BRIDGE.list_mcp_tools()),
             "skills_count": len(GEMINI_PRO_SKILLS_REGISTRY),
             "api_key_configured": self._has_configured_api_key(),
+            "quota_status": quota_pill,
             "units": "metric_si_iec",
         }
         return scrub_sensitive_structure(payload)
@@ -363,10 +391,14 @@ class BudGeniusWebBridge:
         tier0_default = os.environ.get("BUD_TIER0_LOCAL_BACKGROUND", "1").strip().lower() not in (
             "0", "false", "no", "off", "disabled"
         )
-        has_key = self._has_configured_api_key()
+        creds = self._resolve_active_creds()
+        has_free = bool(creds["free_key_configured"])
+        has_paid = bool(creds["paid_key_configured"])
+        has_any = has_free or has_paid
         return {
             "llm_engine": active_model,
             "adk_mode": adk_mode,
+            "paid_spillover_policy": creds["paid_spillover_policy"],
             "tool_output_root": scrub_sensitive_egress(
                 str(cfg.get("tool_output_root") or resolve_tool_output_root())
             )[0],
@@ -374,12 +406,15 @@ class BudGeniusWebBridge:
                 str(cfg.get("gdrive_partition_dir") or resolve_gdrive_partition_dir() or "")
             )[0],
             "tier0_local_background": bool(cfg.get("tier0_local_background", tier0_default)),
-            "api_key_configured": has_key,
-            "api_key_placeholder": "•••••••••••••••• (Configured)" if has_key else "Paste GEMINI_API_KEY",
+            "api_key_configured": has_any,
+            "free_api_key_configured": has_free,
+            "paid_api_key_configured": has_paid,
+            "free_api_key_placeholder": "•••••••••••••••• (Free Primary Configured)" if has_free else "Paste unbilled Free-Tier AI Studio API key ($0.00)",
+            "api_key_placeholder": "•••••••••••••••• (Paid BYOK Locked Behind HITL)" if has_paid else "Paste Paid Gemini API key (optional • HITL-gated)",
         }
 
     def save_settings(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        """Persists sanitized settings to `settings.json` and writes `GEMINI_API_KEY` owner-only to `.env`."""
+        """Persists sanitized settings to `settings.json` and writes Free/Paid keys owner-only to `.env`."""
         if not isinstance(payload, dict):
             return {"saved": False, "error": "Invalid settings payload."}
 
@@ -391,6 +426,8 @@ class BudGeniusWebBridge:
         raw_model = str(payload.get("llm_engine") or payload.get("model") or existing.get("llm_engine") or DEFAULT_FAST_MODEL)
         clean_model = normalize_model_name(raw_model, fallback=DEFAULT_FAST_MODEL)
         clean_adk = resolve_adk_mode(explicit_mode=str(payload.get("adk_mode") or existing.get("adk_mode") or "adk"))
+        raw_pol = str(payload.get("paid_spillover_policy") or existing.get("paid_spillover_policy") or "hitl_per_turn").strip().lower()
+        clean_pol = raw_pol if raw_pol in ("hitl_per_turn", "free_only") else "hitl_per_turn"
         clean_out_root = str(payload.get("tool_output_root", existing.get("tool_output_root", "")) or "").strip()
         clean_drive_dir = str(payload.get("gdrive_partition_dir", existing.get("gdrive_partition_dir", "")) or "").strip()
         clean_tier0 = bool(payload.get("tier0_local_background", existing.get("tier0_local_background", True)))
@@ -398,6 +435,7 @@ class BudGeniusWebBridge:
         existing["llm_engine"] = clean_model
         existing["model"] = clean_model
         existing["adk_mode"] = clean_adk
+        existing["paid_spillover_policy"] = clean_pol
         existing["tier0_local_background"] = clean_tier0
         if clean_out_root:
             existing["tool_output_root"] = clean_out_root
@@ -416,15 +454,21 @@ class BudGeniusWebBridge:
             if clean_drive_dir:
                 os.environ["BUD_GDRIVE_PARTITION_DIR"] = clean_drive_dir
 
-        raw_api_key = str(payload.get("gemini_api_key") or "").strip()
-        if raw_api_key and "•" not in raw_api_key and not raw_api_key.startswith("[SEC-05"):
-            self._persist_api_key_to_env(raw_api_key)
-            with self._lock:
-                self._engine = None
+        env_updates: Dict[str, str] = {}
+        raw_free_key = str(payload.get("gemini_free_api_key") or "").strip()
+        raw_paid_key = str(payload.get("gemini_paid_api_key") or "").strip()
+        raw_legacy_key = str(payload.get("gemini_api_key") or "").strip()
+        if raw_free_key:
+            env_updates["GEMINI_FREE_API_KEY"] = raw_free_key
+        if raw_paid_key:
+            env_updates["GEMINI_PAID_API_KEY"] = raw_paid_key
+        if raw_legacy_key:
+            env_updates["GEMINI_API_KEY"] = raw_legacy_key
+        if env_updates:
+            self._persist_env_keys(env_updates)
 
         with self._lock:
-            if self._engine is not None and self._engine_model != clean_model:
-                self._engine = None
+            self._engine = None
 
         sanitized = self.get_settings()
         sanitized["saved"] = True
@@ -508,6 +552,19 @@ class BudGeniusWebBridge:
                 else:
                     engine = self._get_or_create_engine(active_model, adk_mode)
                     reply_txt = asyncio.run(engine.execute_directive(combined_directive, history=hist_snapshot))
+                    pending_sp = getattr(engine, "_last_pending_spillover", None)
+                    if isinstance(pending_sp, dict) and pending_sp.get("spillover_id"):
+                        safe_warn, _ = scrub_sensitive_egress(str(reply_txt or ""))
+                        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+                        with self._lock:
+                            job_rec["status"] = "awaiting_paid_hitl"
+                            job_rec["stage"] = "Awaiting HITL Approval Before Paid APK"
+                            job_rec["result"] = safe_warn
+                            job_rec["pending_spillover"] = scrub_sensitive_structure(dict(pending_sp))
+                            job_rec["elapsed_ms"] = elapsed_ms
+                            snap_hitl = dict(job_rec)
+                        self._notify_frontend_job(snap_hitl)
+                        return
 
                 safe_reply, _ = scrub_sensitive_egress(str(reply_txt or ""))
                 safe_user, _ = scrub_sensitive_egress(combined_directive)
@@ -537,6 +594,69 @@ class BudGeniusWebBridge:
 
         UI_WORKER_POOL.submit(_worker)
         return {"accepted": True, "job_id": job_id, "status": "running", "model": active_model}
+
+    def resolve_paid_spillover(self, spillover_id: str, decision: str = "cancel") -> Dict[str, Any]:
+        """Executes the operator's explicit HITL decision (`approve_paid_once`, `use_local_free`, or `cancel`)."""
+        clean_sid = str(spillover_id or "").strip().lower()
+        clean_dec = str(decision or "cancel").strip().lower()
+        cmd_map = {
+            "approve_paid_once": f"/approve-paid {clean_sid}".strip(),
+            "use_local_free": f"/use-local {clean_sid}".strip(),
+            "cancel": f"/stay-free {clean_sid}".strip(),
+        }
+        hitl_cmd = cmd_map.get(clean_dec)
+        if not hitl_cmd:
+            return {"accepted": False, "status": "invalid_decision", "error": "Invalid HITL spillover decision."}
+        pending_rec = self._quota_gov.peek_pending_spillover(clean_sid)
+        orig_prompt = str((pending_rec or {}).get("directive") or "")
+        cfg = self.get_settings()
+        active_model = str(cfg.get("llm_engine") or DEFAULT_FAST_MODEL)
+        adk_mode = str(cfg.get("adk_mode") or "adk")
+        job_id = f"job_{uuid.uuid4().hex[:12]}"
+        t0 = time.perf_counter()
+        with self._lock:
+            job_rec: Dict[str, Any] = {
+                "job_id": job_id,
+                "status": "running",
+                "stage": f"Applying HITL choice ({clean_dec})...",
+                "model": active_model,
+                "adk_mode": adk_mode,
+                "result": "",
+                "elapsed_ms": 0.0,
+            }
+            self._jobs[job_id] = job_rec
+
+        def _hitl_worker() -> None:
+            try:
+                engine = self._get_or_create_engine(active_model, adk_mode)
+                out_txt = asyncio.run(engine.execute_directive(hitl_cmd))
+                safe_out, _ = scrub_sensitive_egress(str(out_txt or ""))
+                elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+                with self._lock:
+                    if orig_prompt and clean_dec in ("approve_paid_once", "use_local_free"):
+                        self._history.append({"role": "user", "content": scrub_sensitive_egress(orig_prompt)[0]})
+                        self._history.append({"role": "model", "content": safe_out})
+                        if len(self._history) > self._MAX_CHAT_HISTORY:
+                            self._history = self._history[-self._MAX_CHAT_HISTORY :]
+                    job_rec["status"] = "completed"
+                    job_rec["stage"] = "Completed"
+                    job_rec["result"] = safe_out
+                    job_rec["elapsed_ms"] = elapsed_ms
+                    snap = dict(job_rec)
+                self._notify_frontend_job(snap)
+            except Exception as exc:
+                safe_err, _ = scrub_sensitive_egress(str(exc))
+                elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+                with self._lock:
+                    job_rec["status"] = "error"
+                    job_rec["stage"] = "Error"
+                    job_rec["result"] = f"⚠️ **HITL Resolution Error**: {safe_err}"
+                    job_rec["elapsed_ms"] = elapsed_ms
+                    snap = dict(job_rec)
+                self._notify_frontend_job(snap)
+
+        UI_WORKER_POOL.submit(_hitl_worker)
+        return {"accepted": True, "job_id": job_id, "status": "running", "decision": clean_dec}
 
     def poll_job(self, job_id: str) -> Dict[str, Any]:
         """Polls the status and `SEC-05`-scrubbed output of an asynchronous `send_directive` job."""
