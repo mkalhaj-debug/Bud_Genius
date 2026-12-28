@@ -11,12 +11,18 @@ Architecture & Security Properties:
 
 from __future__ import annotations
 
+import argparse
+import json
 import os
 import sys
 import threading
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Sequence, Tuple
 
-_ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+_ROOT_DIR = (
+    os.path.abspath(sys._MEIPASS)
+    if (getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"))
+    else os.path.dirname(os.path.abspath(__file__))
+)
 if _ROOT_DIR not in sys.path:
     sys.path.insert(0, _ROOT_DIR)
 
@@ -24,11 +30,15 @@ import webview
 
 from Bud_Genius_Engine import (
     DEPTH_0_DEFAULT_MODEL,
+    GEMINI_PRO_SKILLS_REGISTRY,
+    MCP_BRIDGE,
     UI_SELECTABLE_MODELS,
     UI_WORKER_POOL,
     get_budgenius_logger,
     reconcile_pending_mobile_drive_updates,
+    resolve_workspace_root,
     shutdown_ui_worker_pool,
+    verify_kernel_integrity,
 )
 from Bud_Genius_Engine.sqlite_state_store import close_thread_connections
 from ui_web.bridge_api import (
@@ -50,9 +60,10 @@ _SHUTDOWN_LOCK = threading.Lock()
 _SHUTDOWN_DONE = False
 
 
-def resolve_ui_index_path(workspace_root: str = _ROOT_DIR) -> str:
+def resolve_ui_index_path(workspace_root: Optional[str] = None) -> str:
     """Resolves and verifies the self-contained local HTML5 shell entrypoint (`ui_web/index.html`)."""
-    index_path = os.path.abspath(os.path.join(workspace_root, "ui_web", "index.html"))
+    base_root = os.path.abspath(workspace_root) if workspace_root else resolve_workspace_root()
+    index_path = os.path.abspath(os.path.join(base_root, "ui_web", "index.html"))
     if not os.path.isfile(index_path):
         raise FileNotFoundError(f"Missing Bud_Genius HTML5 shell asset: {index_path}")
     return index_path
@@ -128,9 +139,48 @@ def launch_desktop_ui(*, debug: bool = False) -> None:
         _shutdown_desktop_resources()
 
 
-def main() -> None:
-    """Entrypoint invoked by `python bud_genius_ui.py` and `python main.py --ui`."""
-    launch_desktop_ui(debug=False)
+def run_headless_smoke_check(output_path: str = "") -> Dict[str, Any]:
+    """Non-interactive smoke test verifying frozen/source workspace resolution, UI assets, and DEF-02 kernel seals."""
+    try:
+        ws_root = resolve_workspace_root()
+        index_path = resolve_ui_index_path()
+        kernel = verify_kernel_integrity(ws_root)
+        lazy_plugin_ok = callable(MCP_BRIDGE.resolve_lazy_callable("read_local_file"))
+        payload: Dict[str, Any] = {
+            "frozen": bool(getattr(sys, "frozen", False)),
+            "workspace_root": ws_root,
+            "ui_index_path": index_path,
+            "ui_index_exists": os.path.isfile(index_path),
+            "bridge_class_ready": callable(BudGeniusWebBridge),
+            "lazy_plugin_import_ok": lazy_plugin_ok,
+            "tools_count": len(MCP_BRIDGE.list_mcp_tools()),
+            "skills_count": len(GEMINI_PRO_SKILLS_REGISTRY),
+            "kernel_integrity": kernel,
+            "verified": bool(kernel.get("verified")) and os.path.isfile(index_path) and lazy_plugin_ok,
+        }
+        if output_path:
+            os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+            with open(output_path, "w", encoding="utf-8") as fp:
+                json.dump(payload, fp, indent=2)
+        if sys.stdout is not None:
+            sys.stdout.write(json.dumps(payload, indent=2) + "\n")
+        return payload
+    finally:
+        _shutdown_desktop_resources()
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Entrypoint invoked by `Bud_Genius.exe`, `python bud_genius_ui.py`, and `python main.py --ui`."""
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--smoke-test", action="store_true", default=False)
+    parser.add_argument("--smoke-test-out", default="")
+    parser.add_argument("--debug", action="store_true", default=False)
+    args, _ = parser.parse_known_args(list(argv) if argv is not None else sys.argv[1:])
+    if args.smoke_test:
+        res = run_headless_smoke_check(args.smoke_test_out)
+        return 0 if res.get("verified") else 1
+    launch_desktop_ui(debug=bool(args.debug))
+    return 0
 
 
 __all__ = [
@@ -148,8 +198,9 @@ __all__ = [
     "launch_desktop_ui",
     "main",
     "resolve_ui_index_path",
+    "run_headless_smoke_check",
 ]
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

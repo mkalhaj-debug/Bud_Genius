@@ -47,6 +47,8 @@ EXCLUDED_DIRS: Set[str] = {
     "logs",
     "restore_points",
     "Desktop_Outputs",
+    "build",
+    "dist",
 }
 
 EXCLUDED_EXACT_FILENAMES: Set[str] = {
@@ -111,6 +113,7 @@ ALLOWED_PUBLIC_EXTENSIONS = (
     ".sh",
     ".cfg",
     ".ini",
+    ".spec",
 )
 
 ALLOWED_EXACT_FILENAMES: Set[str] = {

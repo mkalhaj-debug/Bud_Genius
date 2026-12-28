@@ -49,7 +49,7 @@ jobs:
           from Bud_Genius_Engine import verify_kernel_integrity
 
           excluded = {
-              ".git", ".venv", "venv", "env", "__pycache__", "node_modules",
+              ".git", ".venv", "venv", "env", "__pycache__", "node_modules", "build", "dist",
               "legacy_json_backup", "_ai_studio_py_copies", "complete_code_export",
           }
           py_files = []

@@ -6,6 +6,20 @@ All runtime telemetry, engineering calculations, storage quotas, and diagnostics
 
 ---
 
+## Download for Windows (No Python Required)
+
+Non-coders and Windows 10/11 users can run **Bud_Genius 2.0** immediately without installing Python:
+
+👉 **[Download Latest Windows x64 Bundle (`Bud_Genius_v2.0.1_Windows_x64.zip`)](https://github.com/mkalhaj-debug/Bud_Genius/releases/latest)**
+
+1. **Download `.zip`**: Open [GitHub Releases (`latest`)](https://github.com/mkalhaj-debug/Bud_Genius/releases/latest) and download **`Bud_Genius_v2.0.1_Windows_x64.zip`** (plus `.sha256` if you want to verify checksum integrity via `Get-FileHash .\Bud_Genius_v2.0.1_Windows_x64.zip -Algorithm SHA256`).
+2. **Unzip**: Right-click the downloaded `.zip` archive and select **Extract All...** to any local folder (for example, `C:\Users\<You>\Desktop\Bud_Genius`).
+3. **Double-click `Bud_Genius.exe`**: Open the extracted `Bud_Genius` folder, double-click **`Bud_Genius.exe`**, open **Settings** in the top-right drawer, and paste your free [Google AI Studio Gemini API key](https://aistudio.google.com/apikey) (or use `$0.00` local on-device Gemma via Ollama).
+
+> **Windows SmartScreen Note:** Because `Bud_Genius.exe` is an open-source build without a paid Authenticode certificate, Windows Defender SmartScreen may display *"Windows protected your PC"* on first launch — click **More info** → **Run anyway** after verifying the release `.sha256` checksum.
+
+---
+
 ## Quickstart
 
 ### 1. Prerequisites & Configuration

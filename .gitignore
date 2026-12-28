@@ -16,3 +16,5 @@ _preserved_versions/
 *.sqlite*
 *.log
 *.tmp
+build/
+dist/

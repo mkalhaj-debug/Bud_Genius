@@ -8,6 +8,7 @@ with exponential backoff.
 import json
 import logging
 import os
+import sys
 import tempfile
 import threading
 import time
@@ -34,6 +35,8 @@ def resolve_workspace_root() -> str:
     env_ws = (os.environ.get("BUD_WORKSPACE_ROOT") or "").strip().strip("\"' ")
     if env_ws and os.path.isdir(env_ws):
         return os.path.abspath(env_ws)
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return os.path.abspath(sys._MEIPASS)
     here = os.path.dirname(os.path.abspath(__file__))
     if os.path.basename(here).lower() == "bud_genius_engine":
         return os.path.dirname(here)
