@@ -172,7 +172,7 @@ def create_release_zip_and_sha256(bundle_dir: str, zip_path: str) -> Tuple[int, 
     if os.path.exists(zip_path):
         os.remove(zip_path)
 
-    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for cur_root, dirs, files in os.walk(bundle_dir):
             dirs.sort()
             for fn in sorted(files):

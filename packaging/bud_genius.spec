@@ -189,6 +189,9 @@ excludes = [
     "PySide2",
     "PySide6",
     "wx",
+    "pandas",
+    "gevent",
+    "pocketsphinx",
     "pandas.tests",
     "numpy.tests",
     "test_gear_eval_suite",
@@ -219,6 +222,33 @@ a = Analysis(
     noarchive=False,
     optimize=0,
 )
+
+# Strip non-Windows x64 binaries (Linux/macOS FLAC, Android JAR, x86/ARM64 WebView2 loaders)
+# and unused 37 MiB offline PocketSphinx acoustic model data while keeping flac-win32.exe & win-x64 WebView2.
+_PRUNE_SUBSTRINGS = (
+    "speech_recognition\\pocketsphinx-data",
+    "speech_recognition/pocketsphinx-data",
+    "speech_recognition\\flac-linux",
+    "speech_recognition/flac-linux",
+    "speech_recognition\\flac-mac",
+    "speech_recognition/flac-mac",
+    "pywebview-android.jar",
+    "webbrowserinterop.x86.dll",
+    "runtimes\\win-x86\\",
+    "runtimes/win-x86/",
+    "runtimes\\win-arm64\\",
+    "runtimes/win-arm64/",
+)
+
+
+def _keep_toc_entry(entry: tuple) -> bool:
+    dest_norm = str(entry[0] or "").lower()
+    src_norm = str(entry[1] or "").lower() if len(entry) > 1 else ""
+    return not any(tok in dest_norm or tok in src_norm for tok in _PRUNE_SUBSTRINGS)
+
+
+a.datas = [e for e in a.datas if _keep_toc_entry(e)]
+a.binaries = [e for e in a.binaries if _keep_toc_entry(e)]
 
 pyz = PYZ(a.pure)
 
