@@ -23,6 +23,8 @@ if _ROOT_DIR not in sys.path:
 import webview
 
 from Bud_Genius_Engine import (
+    DEPTH_0_DEFAULT_MODEL,
+    UI_SELECTABLE_MODELS,
     UI_WORKER_POOL,
     get_budgenius_logger,
     reconcile_pending_mobile_drive_updates,
@@ -42,6 +44,7 @@ DEFAULT_WINDOW_WIDTH = 1280
 DEFAULT_WINDOW_HEIGHT = 820
 MIN_WINDOW_SIZE: Tuple[int, int] = (760, 540)
 WINDOW_BACKGROUND_COLOR = "#131314"
+UI_DROPDOWN_MODELS: Tuple[str, ...] = UI_SELECTABLE_MODELS
 
 _SHUTDOWN_LOCK = threading.Lock()
 _SHUTDOWN_DONE = False
@@ -135,7 +138,9 @@ __all__ = [
     "DEFAULT_WINDOW_HEIGHT",
     "DEFAULT_WINDOW_TITLE",
     "DEFAULT_WINDOW_WIDTH",
+    "DEPTH_0_DEFAULT_MODEL",
     "MIN_WINDOW_SIZE",
+    "UI_DROPDOWN_MODELS",
     "WINDOW_BACKGROUND_COLOR",
     "compute_responsive_layout_metrics",
     "create_desktop_window",

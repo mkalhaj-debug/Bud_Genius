@@ -417,7 +417,7 @@
     const kernelPill = el("pill-kernel");
     const regLbl = el("registry-summary-lbl");
 
-    if (modelPill) modelPill.textContent = `Model: ${boot.active_model || "gemini-4-hydrogen"}`;
+    if (modelPill) modelPill.textContent = `Model: ${boot.active_model || "gemini-3.5-flash-lite"}`;
     if (quotaPill && boot.quota_status) {
       const qs = boot.quota_status;
       quotaPill.textContent = qs.pill_label || "Quota: Free Primary ($0.00)";
@@ -733,7 +733,7 @@
         ev.preventDefault();
         if (!hasBridge()) return;
         const payload = {
-          llm_engine: el("cfg-model") ? el("cfg-model").value : "gemini-4-hydrogen",
+          llm_engine: el("cfg-model") ? el("cfg-model").value : "gemini-3.5-flash-lite",
           adk_mode: el("cfg-adk-mode") ? el("cfg-adk-mode").value : "adk",
           paid_spillover_policy: el("cfg-paid-policy") ? el("cfg-paid-policy").value : "hitl_per_turn",
           tier0_local_background: el("cfg-tier0-ollama") ? el("cfg-tier0-ollama").checked : true,

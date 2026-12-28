@@ -454,7 +454,7 @@ def run_distill_teacher_trajectory_impl(
     )
     preferred = [
         m
-        for m in [teacher_model, "gemini-4-neon", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"]
+        for m in [teacher_model, "gemini-4-neon", "gemini-helium", "gemini-4-hydrogen", "gemini-3.5-flash-lite"]
         if m
     ]
     distilled_text = run_gemini_text_fn(teacher_prompt, preferred_models=preferred, thinking=True) or (

@@ -64,7 +64,7 @@
             ☰
           </button>
           <button id="pill-model" type="button" class="status-pill accent" aria-label="Active Gemini model, click to open settings">
-            Model: gemini-4-hydrogen
+            Model: gemini-3.5-flash-lite
           </button>
           <button id="pill-quota" type="button" class="status-pill healthy" aria-label="Active quota mode, click to configure Free and Paid API keys">
             Quota: Free Primary ($0.00)
@@ -159,7 +159,13 @@
           <div class="field-group">
             <label for="cfg-model" class="field-label">Active Gemini Model (Pinned Tiers)</label>
             <select id="cfg-model" class="field-input" aria-label="Active Gemini Model">
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+              <option value="gemini-helium">gemini-helium</option>
               <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+              <option value="gemini-4-neon">gemini-4-neon</option>
+              <option value="gemini-4-carbon">gemini-4-carbon</option>
+              <option value="gemma-4-26b-a4b-it">gemma-4-26b-a4b-it</option>
+              <option value="gemma-4-31b-it">gemma-4-31b-it</option>
             </select>
           </div>
 

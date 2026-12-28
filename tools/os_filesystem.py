@@ -170,30 +170,60 @@ def read_local_file(filepath: str, max_lines: int = 200, start_line: int = 1, di
     ext = os.path.splitext(target_path)[1].lower()
     if ext in [".pdf", ".pptx", ".docx"]:
         extracted_text = _extract_office_or_pdf_text(target_path)
-        key = resolve_gemini_api_key()
+        from Bud_Genius_Engine.free_quota_governor import FREE_QUOTA_GOVERNOR
+        from Bud_Genius_Engine.gemini_cost_router import (
+            apply_one_off_cache_bypass_to_config,
+            evaluate_one_off_ingestion_cache_policy,
+        )
+
+        creds = FREE_QUOTA_GOVERNOR.resolve_credentials()
+        free_key = creds.get("free_api_key")
+        key = free_key or resolve_gemini_api_key()
+        is_paid_doc_key = bool(key and not free_key)
         if GENAI_AVAILABLE and key:
             try:
                 client = _create_genai_client(key)
                 user_task = directive.strip() or f"Inspect and provide a comprehensive executive summary and structural breakdown of `{os.path.basename(target_path)}`."
-                contents_payload: List[Any] = []
-                # If PDF is under 12 MB, attach raw PDF bytes for native Gemini multimodal vision/document reading
-                if ext == ".pdf" and os.path.getsize(target_path) <= 12 * 1024 * 1024:
+                raw_file_bytes = os.path.getsize(target_path)
+                pdf_part: Optional[Any] = None
+                if ext == ".pdf" and raw_file_bytes <= 12 * 1024 * 1024:
                     with open(target_path, "rb") as bf:
-                        contents_payload.append(types.Part.from_bytes(data=bf.read(), mime_type="application/pdf"))
+                        pdf_part = types.Part.from_bytes(data=bf.read(), mime_type="application/pdf")
                 prompt_str = (
                     f"Document Path: {target_path}\n"
                     f"Extracted Text / Slide Structure:\n{extracted_text[:12000]}\n\n"
                     f"User Directive: {user_task}\n"
                     "Provide a clear, thorough, structured analysis of this document/presentation."
                 )
-                contents_payload.append(prompt_str)
+                est_doc_tokens = max(len(prompt_str) // 4, raw_file_bytes // 16 if ext == ".pdf" else len(extracted_text) // 4)
                 for m in get_ordered_candidate_models(VERIFIED_MULTIMODAL_MODELS[0], VERIFIED_MULTIMODAL_MODELS):
                     try:
-                        resp = client.models.generate_content(model=m, contents=contents_payload)
+                        doc_pol = evaluate_one_off_ingestion_cache_policy(
+                            prompt_str,
+                            model_id=m,
+                            is_paid_key=is_paid_doc_key,
+                            estimated_tokens=est_doc_tokens,
+                            filepath=target_path,
+                        )
+                        contents_payload: List[Any] = []
+                        doc_cfg = None
+                        if doc_pol.get("disable_caching"):
+                            contents_payload.append(f"[Single-Pass Uncached Document Audit id={doc_pol['nonce']}]")
+                            bypass_kw = apply_one_off_cache_bypass_to_config({}, doc_pol)
+                            if hasattr(types, "GenerateContentConfig"):
+                                doc_cfg = types.GenerateContentConfig(**bypass_kw)
+                        if pdf_part is not None:
+                            contents_payload.append(pdf_part)
+                        contents_payload.append(prompt_str)
+                        resp = (
+                            client.models.generate_content(model=m, contents=contents_payload, config=doc_cfg)
+                            if doc_cfg is not None
+                            else client.models.generate_content(model=m, contents=contents_payload)
+                        )
                         if resp and resp.text:
                             return (
                                 f"✦ **Document & Presentation Inspection — `{os.path.basename(target_path)}`**\n"
-                                f"• **Resolved Path**: `{target_path}` (`{os.path.getsize(target_path):,}` bytes)\n\n"
+                                f"• **Resolved Path**: `{target_path}` (`{raw_file_bytes:,}` bytes)\n\n"
                                 f"{resp.text.strip()}"
                             )
                     except Exception as exc:

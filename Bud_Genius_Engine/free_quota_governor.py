@@ -8,8 +8,8 @@ Enforces "Free Until Operator Explicitly Approves Paid APK":
        Strictly quarantined behind single-turn Human-in-the-Loop (HITL) operator approval.
   2. Maximum Free Cloud Cascade:
      - Waits out transient per-minute limits (`429 RPM/TPM` via `RetryInfo` / `Retry-After`) on the Free key.
-     - Cascades across all independent free-eligible Google model buckets (`gemini-4-hydrogen` ->
-       `gemini-3.8-flash` -> `gemini-3.5-flash-lite` -> `gemma-4-31b-it` -> `gemma-4-26b-a4b-it`) on `429 PerDay`
+     - Cascades across all independent free-eligible Google model buckets (`gemini-3.5-flash-lite` ->
+       `gemini-helium` -> `gemini-4-hydrogen` -> `gemma-4-31b-it` -> `gemma-4-26b-a4b-it`) on `429 PerDay`
        or free-tier model unavailability (`403`/`404`) before declaring free cloud quota exhausted.
      - Automatically quarantines any key returning `402 PAYMENT_REQUIRED` by SHA-256 fingerprint so it is never
        retried as a free key.
@@ -66,9 +66,9 @@ LIGHTWEIGHT_LOCAL_GEMMA_MANDATE = (
 )
 
 FREE_ELIGIBLE_MODEL_CASCADE: Tuple[str, ...] = (
-    "gemini-4-hydrogen",
-    "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
+    "gemini-helium",
+    "gemini-4-hydrogen",
     "gemma-4-31b-it",
     "gemma-4-26b-a4b-it",
 )
@@ -288,6 +288,7 @@ class FreeFirstQuotaGovernor:
         appdata_dir: Optional[str] = None,
         workspace_root: Optional[str] = None,
         ignore_process_env: bool = False,
+        probe_ollama: bool = True,
     ) -> Dict[str, Any]:
         """Deterministically resolves separated `free_api_key` ($0.00 primary) and `paid_api_key` (HITL-gated).
         Legacy single `GEMINI_API_KEY` defaults strictly to HITL-quarantined Paid APK unless explicitly marked
@@ -340,7 +341,7 @@ class FreeFirstQuotaGovernor:
             shutil.which("ollama")
             or os.path.isfile(os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Ollama", "ollama.exe"))
         )
-        local_ollama_live = is_local_ollama_available(timeout=0.15)
+        local_ollama_live = is_local_ollama_available(timeout=0.15) if probe_ollama else False
 
         return {
             "free_api_key": free_key,

@@ -1604,7 +1604,7 @@ class TestBudGenius100FinalPolish(unittest.TestCase):
                 hi_job = bridge_paid_only.send_directive("Hi")
                 self.assertTrue(hi_job["accepted"])
                 hi_snap = {}
-                for _ in range(80):
+                for _ in range(200):
                     hi_snap = bridge_paid_only.poll_job(hi_job["job_id"])
                     if hi_snap.get("status") in ("awaiting_paid_hitl", "completed", "error"):
                         break
@@ -1621,7 +1621,7 @@ class TestBudGenius100FinalPolish(unittest.TestCase):
                 acc_job = bridge_paid_only.send_directive("Summarize thermodynamic Carnot efficiency")
                 self.assertTrue(acc_job["accepted"])
                 hitl_snap = {}
-                for _ in range(80):
+                for _ in range(200):
                     hitl_snap = bridge_paid_only.poll_job(acc_job["job_id"])
                     if hitl_snap.get("status") in ("awaiting_paid_hitl", "completed", "error"):
                         break
@@ -1654,6 +1654,201 @@ class TestBudGenius100FinalPolish(unittest.TestCase):
             close_thread_connections(all_threads=True)
         finally:
             clear_model_cooldowns()
+
+    def test_helium_fallback_one_off_cache_bypass_and_depth0_flash_lite_default(self) -> None:
+        import bud_genius_ui as ui_mod
+        from Bud_Genius_Engine import (
+            DEFAULT_FAST_MODEL,
+            DEPTH_0_DEFAULT_MODEL,
+            FREE_ELIGIBLE_MODEL_CASCADE,
+            GEMINI_4_CACHE_WRITE_FEE_MULTIPLIER,
+            IMPLICIT_PREFIX_CACHE_MIN_TOKENS,
+            MODEL_PRICING_PER_1M_USD,
+            TIER_1_ROUTINE_MODEL,
+            UI_SELECTABLE_MODELS,
+            BudGenius,
+            GeminiSpendCircuitBreaker,
+            apply_one_off_cache_bypass_to_config,
+            evaluate_one_off_ingestion_cache_policy,
+            normalize_model_name,
+            select_tiered_models_for_directive,
+        )
+        from Bud_Genius_Engine.model_router import (
+            VERIFIED_CHAT_FALLBACK_SEQUENCE,
+            VERIFIED_GROUNDED_SEARCH_MODELS,
+            VERIFIED_MULTIMODAL_MODELS,
+        )
+        from tools.workspace_comms import manage_gemini_context_and_memory
+        from ui_web.bridge_api import BudGeniusWebBridge
+
+        retired_38 = "gemini-3.8-" + "flash"
+
+        # 1. Depth-0 default remains `gemini-3.5-flash-lite` ($0.30 / $2.50, zero cache-write penalty)
+        self.assertEqual(DEPTH_0_DEFAULT_MODEL, "gemini-3.5-flash-lite")
+        self.assertEqual(DEFAULT_FAST_MODEL, "gemini-3.5-flash-lite")
+        self.assertEqual(TIER_1_ROUTINE_MODEL, "gemini-3.5-flash-lite")
+        with mock.patch.dict(os.environ, {"BUD_GEMINI_MODEL": ""}, clear=False):
+            d0_bot = BudGenius(depth=0)
+            d1_bot = BudGenius(depth=1)
+        self.assertEqual(d0_bot.model_name, "gemini-3.5-flash-lite")
+        self.assertEqual(d1_bot.model_name, "gemini-helium")
+
+        lite_rates = MODEL_PRICING_PER_1M_USD["gemini-3.5-flash-lite"]
+        self.assertEqual(lite_rates["input_usd"], 0.30)
+        self.assertEqual(lite_rates["output_usd"], 2.50)
+        self.assertEqual(lite_rates["cache_write_multiplier"], 1.0)
+        # Zero cache-write penalty on gemini-3.5-flash-lite even with cache_write_tokens after Jan 12
+        self.assertEqual(
+            GeminiSpendCircuitBreaker.estimate_cost_usd(
+                "gemini-3.5-flash-lite",
+                input_tokens=100_000,
+                output_tokens=0,
+                cache_write_tokens=100_000,
+                as_of_date="2027-01-15",
+            ),
+            0.03,
+        )
+
+        # 2. `gemini-3.8-flash` -> `gemini-helium` swap across fallback chains, pricing ($0.075 cached), & UI dropdowns
+        for pool_name, pool in (
+            ("VERIFIED_CHAT_FALLBACK_SEQUENCE", VERIFIED_CHAT_FALLBACK_SEQUENCE),
+            ("VERIFIED_MULTIMODAL_MODELS", VERIFIED_MULTIMODAL_MODELS),
+            ("VERIFIED_GROUNDED_SEARCH_MODELS", VERIFIED_GROUNDED_SEARCH_MODELS),
+            ("UI_SELECTABLE_MODELS", UI_SELECTABLE_MODELS),
+            ("FREE_ELIGIBLE_MODEL_CASCADE", FREE_ELIGIBLE_MODEL_CASCADE),
+            ("bud_genius_ui.UI_DROPDOWN_MODELS", ui_mod.UI_DROPDOWN_MODELS),
+        ):
+            self.assertIn("gemini-helium", pool, f"Missing gemini-helium in {pool_name}")
+            self.assertNotIn(retired_38, pool, f"Unexpected {retired_38} in {pool_name}")
+
+        self.assertEqual(normalize_model_name("helium"), "gemini-helium")
+        self.assertEqual(normalize_model_name("gemini-4-helium"), "gemini-helium")
+        self.assertEqual(normalize_model_name(retired_38), "gemini-helium")
+
+        helium_rates = MODEL_PRICING_PER_1M_USD["gemini-helium"]
+        self.assertEqual(helium_rates["cached_input_usd"], 0.075)
+        self.assertEqual(
+            GeminiSpendCircuitBreaker.estimate_cost_usd(
+                "gemini-helium",
+                input_tokens=1_000_000,
+                output_tokens=0,
+                cached_input_tokens=1_000_000,
+            ),
+            0.075,
+        )
+
+        _, t2_models, _ = select_tiered_models_for_directive(
+            "Architect and debug distributed Python security telemetry",
+            primary_model="gemini-4-neon",
+            model_explicitly_selected=True,
+        )
+        self.assertIn("gemini-helium", t2_models)
+        self.assertNotIn(retired_38, t2_models)
+
+        with open(ui_mod.resolve_ui_index_path(WS_ROOT), "r", encoding="utf-8") as hf:
+            ui_html = hf.read()
+        self.assertIn('value="gemini-helium"', ui_html)
+        self.assertIn('value="gemini-3.5-flash-lite"', ui_html)
+        self.assertNotIn(retired_38, ui_html)
+
+        with tempfile.TemporaryDirectory(prefix="bud_helium_ui_") as tmp_dir:
+            bridge = BudGeniusWebBridge(
+                settings_path=os.path.join(tmp_dir, "settings.json"),
+                env_path=os.path.join(tmp_dir, ".env"),
+            )
+            boot = bridge.get_bootstrap_state()
+            self.assertEqual(boot["active_model"], "gemini-3.5-flash-lite")
+            self.assertIn("gemini-helium", boot["selectable_models"])
+            self.assertNotIn(retired_38, boot["selectable_models"])
+
+        # 3. Disable caching on one-off file ingestions (> 4,096 tokens) routed to Gemini 4 paid keys after Jan 12
+        self.assertEqual(GEMINI_4_CACHE_WRITE_FEE_MULTIPLIER, 1.25)
+        self.assertEqual(IMPLICIT_PREFIX_CACHE_MIN_TOKENS, 4096)
+
+        big_csv_body = "merchant,amount_usd,cycle\n" + ("CloudService,19.99,monthly\n" * 900)  # > 6,000 tokens
+        csv_prompt = f"Classify recurring charges in subscriptions.csv:\n{big_csv_body}"
+
+        pol_csv_paid_g4 = evaluate_one_off_ingestion_cache_policy(
+            csv_prompt,
+            model_id="gemini-4-hydrogen",
+            is_paid_key=True,
+            as_of_date="2027-01-15",
+        )
+        self.assertTrue(pol_csv_paid_g4["disable_caching"])
+        self.assertTrue(pol_csv_paid_g4["is_one_off_file_ingestion"])
+        self.assertGreater(pol_csv_paid_g4["estimated_tokens"], 4096)
+        self.assertTrue(pol_csv_paid_g4["after_january_12"])
+        self.assertEqual(pol_csv_paid_g4["write_fee_multiplier_avoided"], 1.25)
+
+        pol_pdf_helium = evaluate_one_off_ingestion_cache_policy(
+            "@C:/audits/annual_compliance.pdf Run a single-pass PDF audit for SOC2 exceptions",
+            model_id="gemini-helium",
+            is_paid_key=True,
+            estimated_tokens=8200,
+            as_of_date="2027-01-20",
+        )
+        self.assertTrue(pol_pdf_helium["disable_caching"])
+
+        # Flash-Lite (depth-0 default) has no cache-write penalty -> does not trigger Gemini 4 cache bypass
+        pol_flash_lite = evaluate_one_off_ingestion_cache_policy(
+            csv_prompt,
+            model_id="gemini-3.5-flash-lite",
+            is_paid_key=True,
+            as_of_date="2027-01-15",
+        )
+        self.assertFalse(pol_flash_lite["disable_caching"])
+
+        # Free key -> no paid 1.25x write fee -> does not disable caching
+        pol_free_key = evaluate_one_off_ingestion_cache_policy(
+            csv_prompt,
+            model_id="gemini-4-hydrogen",
+            is_paid_key=False,
+            as_of_date="2027-01-15",
+        )
+        self.assertFalse(pol_free_key["disable_caching"])
+
+        # Under 4,096 tokens -> below cache write threshold -> False
+        pol_small_csv = evaluate_one_off_ingestion_cache_policy(
+            "Classify subscriptions.csv:\nNetflix,15.99,monthly\n",
+            model_id="gemini-4-neon",
+            is_paid_key=True,
+            tools_count=0,
+            as_of_date="2027-01-15",
+        )
+        self.assertFalse(pol_small_csv["disable_caching"])
+
+        # Multi-turn general architecture chat (not a one-off file ingestion) keeps Token-Zero prefix cache active!
+        pol_multiturn = evaluate_one_off_ingestion_cache_policy(
+            "Design a distributed lock-free ring buffer in Rust " + ("with formal latency bounds " * 700),
+            model_id="gemini-helium",
+            is_paid_key=True,
+            as_of_date="2027-01-15",
+        )
+        self.assertFalse(pol_multiturn["disable_caching"])
+
+        bypassed_kw = apply_one_off_cache_bypass_to_config(
+            {"system_instruction": "Static Mandate", "cached_content": "cachedContents/old123"},
+            pol_csv_paid_g4,
+        )
+        self.assertNotIn("cached_content", bypassed_kw)
+        self.assertTrue(str(bypassed_kw["system_instruction"]).startswith("[ONE-OFF-UNCACHED-INGESTION "))
+        http_opts = bypassed_kw.get("http_options")
+        if http_opts is not None:
+            hdrs = getattr(http_opts, "headers", None) or (http_opts.get("headers") if isinstance(http_opts, dict) else {})
+            self.assertIn("no-store", str((hdrs or {}).get("Cache-Control", "")))
+
+        # Explicit `manage_gemini_context_and_memory(action='cache_file')` skips `client.caches.create` on >4,096-tok CSV
+        with tempfile.TemporaryDirectory(prefix="bud_nocache_csv_") as tmp_csv_dir:
+            csv_fp = os.path.join(tmp_csv_dir, "subscriptions.csv")
+            with open(csv_fp, "w", encoding="utf-8") as cf:
+                cf.write(big_csv_body)
+            fake_client = mock.MagicMock()
+            with mock.patch("tools.workspace_comms.resolve_gemini_api_key", return_value="AIza" + ("P" * 35)), mock.patch(
+                "tools.workspace_comms._create_genai_client", return_value=fake_client
+            ):
+                cache_msg = manage_gemini_context_and_memory(action="cache_file", cache_path=csv_fp)
+            fake_client.caches.create.assert_not_called()
+            self.assertIn("1.25", cache_msg)
 
 
 if __name__ == "__main__":

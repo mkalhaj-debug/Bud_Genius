@@ -72,14 +72,6 @@ def _resolve_initial_gemini_model() -> str:
     env_m = (os.environ.get("BUD_GEMINI_MODEL") or "").strip()
     if env_m:
         return normalize_model_name(env_m, fallback=DEFAULT_FAST_MODEL)
-    try:
-        cfg_file = os.path.join(_get_budgenius_appdata_dir(), "settings.json")
-        if os.path.isfile(cfg_file):
-            cfg = atomic_read_json(cfg_file, default={})
-            if isinstance(cfg, dict) and cfg.get("model"):
-                return normalize_model_name(str(cfg["model"]), fallback=DEFAULT_FAST_MODEL)
-    except Exception:
-        pass
     return DEFAULT_FAST_MODEL
 
 

@@ -27,67 +27,74 @@ except ImportError:
     GENAI_AVAILABLE = False
 
 # Empirically verified live Google Gemini 4 & 3.5 three-tier pinned model pools
-# - Tier 1 (routine/fast)  : gemini-3.5-flash-lite ($0.30 / $2.50 per 1M tokens)
-# - Tier 2 (agentic tools) : gemini-4-hydrogen ($1.50 / $7.50) & gemini-4-neon ($3.00 / $15.00)
-# - Tier 3 (gated frontier): gemini-4-carbon ($4.00 / $20.00; gated behind explicit complexity escalation)
+# - Tier 1 (depth-0 default): gemini-3.5-flash-lite ($0.30 / $2.50 per 1M tokens; no cache-write penalty)
+# - Tier 2 (agentic tools)  : gemini-helium ($0.75 / $4.50; $0.075 cached read), gemini-4-hydrogen ($1.50 / $7.50) & gemini-4-neon ($3.00 / $15.00)
+# - Tier 3 (gated frontier) : gemini-4-carbon ($4.00 / $20.00; gated behind explicit complexity escalation)
 # Note: Deprecated `gemini-4-argon` is stripped from all active pools and remapped safely to
 # `gemini-4-hydrogen` so no request silently auto-redirects to $4.00/$20.00 `gemini-4-carbon`.
-DEFAULT_FAST_MODEL = "gemini-4-hydrogen"
+DEPTH_0_DEFAULT_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_FAST_MODEL = DEPTH_0_DEFAULT_MODEL
+GEMINI_HELIUM_MODEL = "gemini-helium"
 GEMINI_4_PRODUCTION_MODEL = "gemini-4-neon"
 GEMINI_4_FLAGSHIP_MODEL = "gemini-4-carbon"
 
 GEMINI_4_ITERATIONS: Tuple[str, ...] = (
+    "gemini-helium",
     "gemini-4-hydrogen",
     "gemini-4-neon",
     "gemini-4-carbon",
 )
 
 VERIFIED_CHAT_FALLBACK_SEQUENCE: Tuple[str, ...] = (
+    "gemini-3.5-flash-lite",
+    "gemini-helium",
     "gemini-4-hydrogen",
     "gemini-4-neon",
-    "gemini-3.8-flash",
-    "gemini-3.5-flash-lite",
     "gemma-4-26b-a4b-it",
     "gemma-4-31b-it",
 )
 
 VERIFIED_MULTIMODAL_MODELS: Tuple[str, ...] = (
+    "gemini-3.5-flash-lite",
+    "gemini-helium",
     "gemini-4-hydrogen",
     "gemini-4-neon",
-    "gemini-3.8-flash",
-    "gemini-3.5-flash-lite",
 )
 
 VERIFIED_AUDIO_STT_MODELS: Tuple[str, ...] = (
+    "gemini-3.5-flash-lite",
+    "gemini-helium",
     "gemini-4-hydrogen",
     "gemini-4-neon",
-    "gemini-3.5-flash-lite",
     "gemini-3.5-transcribe",
 )
 
 VERIFIED_GROUNDED_SEARCH_MODELS: Tuple[str, ...] = (
+    "gemini-3.5-flash-lite",
+    "gemini-helium",
     "gemini-4-hydrogen",
     "gemini-4-neon",
-    "gemini-3.8-flash",
-    "gemini-3.5-flash-lite",
 )
 
 UI_SELECTABLE_MODELS: Tuple[str, ...] = (
+    "gemini-3.5-flash-lite",
+    "gemini-helium",
     "gemini-4-hydrogen",
     "gemini-4-neon",
     "gemini-4-carbon",
-    "gemini-3.8-flash",
-    "gemini-3.5-flash-lite",
     "gemma-4-26b-a4b-it",
     "gemma-4-31b-it",
 )
 
-# Friendly shorthand aliases mapped directly to canonical Gemini 4 iteration IDs
+# Friendly shorthand aliases mapped directly to canonical Gemini 4 / Helium iteration IDs
 _GEMINI_4_SHORTHAND_ALIASES: Dict[str, str] = {
     "gemini-4": "gemini-4-hydrogen",
     "gemini-4-latest": "gemini-4-hydrogen",
     "hydrogen": "gemini-4-hydrogen",
     "gemini-4-flash": "gemini-4-hydrogen",
+    "helium": "gemini-helium",
+    "gemini-4-helium": "gemini-helium",
+    "gemini-3.8-flash": "gemini-helium",
     "neon": "gemini-4-neon",
     "argon": "gemini-4-hydrogen",
     "gemini-4-argon": "gemini-4-hydrogen",
@@ -200,13 +207,13 @@ def _is_pro_model(model_id: str) -> bool:
 
 def _is_gemini_4(model_id: str) -> bool:
     low = normalize_model_name(model_id, fallback=DEFAULT_FAST_MODEL).lower()
-    return low.startswith("gemini-4")
+    return low.startswith("gemini-4") or low == "gemini-helium"
 
 
 def _supports_xhigh_thinking(model_id: str) -> bool:
-    """Empirically verified: gemini-4-hydrogen and gemini-4-neon support ThinkingLevel.XHIGH."""
+    """Empirically verified: gemini-helium, gemini-4-hydrogen, and gemini-4-neon support ThinkingLevel.XHIGH."""
     low = normalize_model_name(model_id, fallback=DEFAULT_FAST_MODEL).lower()
-    return low in ("gemini-4-hydrogen", "gemini-4-neon")
+    return low in ("gemini-helium", "gemini-4-hydrogen", "gemini-4-neon")
 
 
 def _is_gemini_3_or_newer(model_id: str) -> bool:
@@ -214,7 +221,7 @@ def _is_gemini_3_or_newer(model_id: str) -> bool:
     return (
         low.startswith("gemini-3")
         or low.startswith("gemini-4")
-        or low == "gemini-flash-lite-latest"
+        or low in ("gemini-helium", "gemini-flash-lite-latest")
     )
 
 
@@ -236,7 +243,7 @@ def get_recommended_timeout_ms(
             return max(default_ms, 45000)
     if low == "gemini-4-neon":
         return max(default_ms, 45000)
-    if low.startswith("gemini-4"):
+    if low.startswith("gemini-4") or low == "gemini-helium":
         return max(default_ms, 25000)
     return int(default_ms)
 
@@ -497,7 +504,7 @@ def classify_and_cooldown_error(model_id: str, err: Any) -> Tuple[bool, str]:
 def get_ordered_candidate_models(
     primary_model: Optional[str] = None,
     fallback_pool: Tuple[str, ...] = VERIFIED_CHAT_FALLBACK_SEQUENCE,
-    rescue_models: Tuple[str, ...] = ("gemini-4-hydrogen", "gemini-4-neon", "gemini-3.5-flash-lite"),
+    rescue_models: Tuple[str, ...] = ("gemini-3.5-flash-lite", "gemini-helium", "gemini-4-hydrogen", "gemini-4-neon"),
 ) -> List[str]:
     """Builds an ordered, deduplicated list of healthy models with verified rescue fallbacks."""
     raw: List[str] = []
@@ -661,8 +668,8 @@ def select_adaptive_thinking_config(
         except Exception:
             return None
 
-    # Legacy thinking_budget fallback: NEVER send thinking_budget to gemini-3* or gemini-4* models
-    if eff_model.startswith(("gemini-3", "gemini-4")):
+    # Legacy thinking_budget fallback: NEVER send thinking_budget to gemini-3*, gemini-4*, or gemini-helium models
+    if eff_model.startswith(("gemini-3", "gemini-4")) or eff_model == "gemini-helium":
         return None
     if wants_minimal:
         return None

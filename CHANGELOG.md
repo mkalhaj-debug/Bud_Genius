@@ -4,10 +4,11 @@ All notable changes to **Bud_Genius 2.0** are documented in this file using metr
 
 ---
 
-## [2.0.1] - 2026-12-27
+## [2.0.1] - 2026-12-28
 
 ### Added
-- **Antigravity-Style Free-First Quota Maximizer & HITL Paid-APK Gate (`Bud_Genius_Engine/free_quota_governor.py`):** Enforced `$0.00` Free-First routing across unbilled `GEMINI_FREE_API_KEY` buckets (`gemini-3.5-flash-lite` -> `gemini-4-hydrogen` -> `gemini-4-neon`) and automatic `$0.00` local on-device Gemma (`Ollama` `gemma3:1b` with `12.0 s` cold-boot readiness and UI background warm-up), while isolating `GEMINI_PAID_API_KEY` (and legacy `GEMINI_API_KEY`) behind mandatory single-turn Human-in-the-Loop (HITL) approval (`Use Paid APK (This Turn Only)`, `Answer Free on Local Gemma ($0.00)`, `Stay Free (Cancel)`).
+- **Helium Fallback, Depth-0 Flash-Lite Default & One-Off Cache-Write Bypass (`model_router.py`, `gemini_cost_router.py`, `bud_genius_ui.py`):** Swapped `gemini-3.8-flash` (retired) to `gemini-helium` (`$0.075` / 1M cached-read rate) across all fallback pools and UI dropdowns, kept `gemini-3.5-flash-lite` (`$0.30 / $2.50`, zero cache-write penalty) as the depth-0 default, and disabled context caching on one-off file ingestions (`> 4,096` tokens, such as `subscriptions.csv` classifications and single-pass PDF audits) routed to Gemini 4 paid keys to avoid the `1.25×` cache-write fee.
+- **Antigravity-Style Free-First Quota Maximizer & HITL Paid-APK Gate (`Bud_Genius_Engine/free_quota_governor.py`):** Enforced `$0.00` Free-First routing across unbilled `GEMINI_FREE_API_KEY` buckets (`gemini-3.5-flash-lite` -> `gemini-helium` -> `gemini-4-hydrogen`) and automatic `$0.00` local on-device Gemma (`Ollama` `gemma3:1b` with `12.0 s` cold-boot readiness and UI background warm-up), while isolating `GEMINI_PAID_API_KEY` (and legacy `GEMINI_API_KEY`) behind mandatory single-turn Human-in-the-Loop (HITL) approval (`Use Paid APK (This Turn Only)`, `Answer Free on Local Gemma ($0.00)`, `Stay Free (Cancel)`).
 - **Continuous Integration & Governance Docs (`P-02`):** Added GitHub Actions workflow `.github/workflows/ci.yml` (cross-platform `ubuntu-latest` + `windows-latest` bytecode compilation, `DEF-02` SHA-256 kernel verification, spec-vs-code drift check, zero-leak public export check, and all 7 regression suites under `-W error::ResourceWarning`), `SECURITY.md`, and `CHANGELOG.md`.
 
 ### Changed

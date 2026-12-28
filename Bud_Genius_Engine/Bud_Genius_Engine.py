@@ -33,14 +33,14 @@ from .hard_rail_kernel import DIAGNOSTIC_FLOOR_SCORE, MAX_ROLLBACK_ATTEMPTS, PRO
 from .herdr_bridge import HERDR_BRIDGE_SKILL, HERDR_REPORTER, HerdrAgentReporter, resolve_herdr_binary
 from .host_vitals import _get_budgenius_appdata_dir, check_live_internet_connectivity, get_local_machine_idle_seconds
 from . import intent_fastpath as _fastpath
-from .gemini_cost_router import GEMINI_SPEND_BREAKER, STATIC_OPERATIONAL_MANDATES, TIER_0_LOCAL_FREE, apply_strict_json_schema_if_required, build_background_flex_or_batch_options, classify_gemini_failure_detailed, execute_with_deterministic_retry, is_local_ollama_available, preserve_thought_signatures_in_history, select_tiered_models_for_directive, should_route_tier0_local_ollama, stabilize_tool_declarations_for_cache, try_execute_tier0_local_background, validate_gemini4_thinking_config
+from .gemini_cost_router import GEMINI_SPEND_BREAKER, STATIC_OPERATIONAL_MANDATES, TIER_0_LOCAL_FREE, apply_one_off_cache_bypass_to_config, apply_strict_json_schema_if_required, build_background_flex_or_batch_options, classify_gemini_failure_detailed, evaluate_one_off_ingestion_cache_policy, execute_with_deterministic_retry, is_local_ollama_available, preserve_thought_signatures_in_history, select_tiered_models_for_directive, should_route_tier0_local_ollama, stabilize_tool_declarations_for_cache, try_execute_tier0_local_background, validate_gemini4_thinking_config
 from .free_quota_governor import FREE_ELIGIBLE_MODEL_CASCADE, FREE_QUOTA_GOVERNOR, FreeFirstQuotaGovernor, ensure_local_ollama_serving, execute_operator_hitl_command_async, resolve_post_free_waterfall_async, run_free_local_ollama_turn
 from .mcp_bridge import HardRailMCPBridge, MCP_BRIDGE, MCP_SDK_AVAILABLE
 from .runtime_security_shields import TurnTaintTracker, get_budgenius_logger, safe_urlopen
 _ENGINE_LOGGER = get_budgenius_logger("engine")
 from .text_presentation import normalize_readable_text
 from .untrusted_ingress_guard import frame_untrusted_payload
-from .model_router import DEFAULT_FAST_MODEL, GEMINI_4_FLAGSHIP_MODEL, GEMINI_4_ITERATIONS, GEMINI_4_PRODUCTION_MODEL, GENAI_AVAILABLE, UI_SELECTABLE_MODELS, VERIFIED_AUDIO_STT_MODELS, VERIFIED_CHAT_FALLBACK_SEQUENCE, VERIFIED_GROUNDED_SEARCH_MODELS, VERIFIED_MULTIMODAL_MODELS, _MODEL_QUOTA_COOLDOWN, classify_and_cooldown_error, clear_model_cooldowns, get_cached_genai_client, get_model_cooldown_file as _get_model_cooldown_file, get_ordered_candidate_models, get_recommended_timeout_ms, is_model_unhealthy as _is_model_unhealthy, mark_model_unhealthy as _mark_model_unhealthy, normalize_model_name, select_adaptive_thinking_config
+from .model_router import DEFAULT_FAST_MODEL, DEPTH_0_DEFAULT_MODEL, GEMINI_4_FLAGSHIP_MODEL, GEMINI_4_ITERATIONS, GEMINI_4_PRODUCTION_MODEL, GEMINI_HELIUM_MODEL, GENAI_AVAILABLE, UI_SELECTABLE_MODELS, VERIFIED_AUDIO_STT_MODELS, VERIFIED_CHAT_FALLBACK_SEQUENCE, VERIFIED_GROUNDED_SEARCH_MODELS, VERIFIED_MULTIMODAL_MODELS, _MODEL_QUOTA_COOLDOWN, classify_and_cooldown_error, clear_model_cooldowns, get_cached_genai_client, get_model_cooldown_file as _get_model_cooldown_file, get_ordered_candidate_models, get_recommended_timeout_ms, is_model_unhealthy as _is_model_unhealthy, mark_model_unhealthy as _mark_model_unhealthy, normalize_model_name, select_adaptive_thinking_config
 from .shard_storage import GoogleDriveMemoryShardManager, MAX_RESTORE_POINTS, prune_restore_points
 from .skill_router import SKILL_STREAMLINER, is_skill_metadata_inspection_query, trim_chat_history_for_gemini
 from .sqlite_state_store import DRIVE_SNAPSHOT_SCHEDULER, SQLITE_STATE_STORE, DriveSnapshotScheduler, SQLiteStateStore, close_thread_connections, connect_sqlite_wal, resolve_local_sqlite_db_path, run_with_sqlite_retry
@@ -113,7 +113,8 @@ class BudGenius:
         self.target_mastery, self.diagnostic_floor, self.operational_tier = 100.0, 50.0, 1
         raw_chosen_m = model_name or (account_context.get("llm_engine") if isinstance(account_context, dict) else None)
         self._explicit_model_selected = bool(raw_chosen_m)
-        self.model_name = normalize_model_name(raw_chosen_m or GEMINI_PRO_MODEL, fallback=DEFAULT_FAST_MODEL)
+        depth_default = DEPTH_0_DEFAULT_MODEL if self.depth == 0 else GEMINI_HELIUM_MODEL
+        self.model_name = normalize_model_name(raw_chosen_m or (GEMINI_PRO_MODEL if self.depth == 0 else depth_default), fallback=depth_default)
         if model_name and isinstance(self.logic_anchor, dict):
             self.logic_anchor["llm_engine"] = self.model_name
         self.adk_mode = resolve_adk_mode(runtime_context=self.logic_anchor)
@@ -121,7 +122,7 @@ class BudGenius:
         self._workflow, self._last_pending_spillover = None, None
         anc = self.logic_anchor if isinstance(self.logic_anchor, dict) else {}
         self._quota_gov = anc.get("quota_governor") or FREE_QUOTA_GOVERNOR
-        creds = self._quota_gov.resolve_credentials(settings_path=anc.get("settings_path"), env_path=anc.get("env_path"))
+        creds = self._quota_gov.resolve_credentials(settings_path=anc.get("settings_path"), env_path=anc.get("env_path"), probe_ollama=False)
         self._approved_paid_key = str(anc.get("approved_paid_api_key") or "").strip() or None
         self.free_api_key, self.paid_api_key = creds["free_api_key"], creds["paid_api_key"]
         self._paid_spillover_policy = creds["paid_spillover_policy"]
@@ -442,7 +443,7 @@ class BudGenius:
             if injected_client or self._approved_paid_key:
                 _, active_models, tier_meta = select_tiered_models_for_directive(
                     resolved_objective, primary_model=self.model_name, model_explicitly_selected=getattr(self, "_explicit_model_selected", False),
-                    escalate_frontier=bool(anchor.get("escalate_frontier")), is_background=is_bg,
+                    escalate_frontier=bool(anchor.get("escalate_frontier")), is_background=is_bg, depth=self.depth,
                 )
                 if not active_models and not tier_meta.get("allowed", True):
                     return f"⏸️ **Gemini Spend Circuit Breaker Throttled Background Task**: `{tier_meta.get('reason')}`"
@@ -457,12 +458,17 @@ class BudGenius:
                     is_gemma = m.lower().startswith("gemma-")
                     if is_gemma and turn_tools and (injected_client or self._approved_paid_key):
                         continue
+                    cache_pol = evaluate_one_off_ingestion_cache_policy(
+                        resolved_objective, model_id=m, is_paid_key=bool(self._approved_paid_key or injected_client),
+                        system_instruction=system_instruction, tools_count=len(turn_tools), logic_anchor=anchor,
+                    )
+                    m_base_kw = apply_one_off_cache_bypass_to_config(base_kw, cache_pol) if cache_pol.get("disable_caching") else base_kw
                     thinking_cfg = None if is_gemma else validate_gemini4_thinking_config(
                         m, _select_gemini_thinking_config(resolved_objective, str(anchor.get("thinking_depth", "")), model_id=m)
                     )
-                    chosen_cfg = cfg_plain if is_gemma else (
-                        types.GenerateContentConfig(tools=turn_tools if turn_tools else None, thinking_config=thinking_cfg, **base_kw)
-                        if thinking_cfg is not None else cfg_tools
+                    chosen_cfg = (types.GenerateContentConfig(**m_base_kw) if m_base_kw is not base_kw else cfg_plain) if is_gemma else (
+                        types.GenerateContentConfig(tools=turn_tools if turn_tools else None, thinking_config=thinking_cfg, **m_base_kw)
+                        if (thinking_cfg is not None or m_base_kw is not base_kw) else cfg_tools
                     )
                     req_timeout_ms = get_recommended_timeout_ms(m, thinking_cfg, default_ms=18000)
 
@@ -616,7 +622,7 @@ _LAZY_DOMAIN_GROUPS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ("Bud_Genius_Engine.evidence_verifier", ("HUMAN_REVIEW_FLAG", "RULE4_UNGROUNDED_FLAG", "EVIDENCE_VERIFIED_TOOLS", "extract_untrusted_payload_texts", "verify_citations_and_claims", "try_parse_invoice_from_text", "verify_structured_document_extraction", "verify_tool_output_evidence")),
     ("Bud_Genius_Engine.batch_inspector", ("batch_inspect_files",)),
     ("Bud_Genius_Engine.oss_provisioner", ("ALLOWED_OSS_LICENSE_TOKENS", "DISALLOWED_THIRD_PARTY_AI_PACKAGES", "is_acceptable_oss_license", "normalize_and_validate_digest", "check_local_software_presence", "discover_oss_candidates", "install_oss_package", "oss_discover_software", "oss_install_software")),
-    ("Bud_Genius_Engine.gemini_cost_router", ("TIER_0_LOCAL_FREE", "TIER_1_ROUTINE", "TIER_2_AGENTIC", "TIER_3_FRONTIER", "TIER_1_ROUTINE_MODEL", "TIER_2_AGENTIC_MODELS", "TIER_3_FRONTIER_MODEL", "MODEL_PRICING_PER_1M_USD", "STATIC_CONSTITUTIONAL_SYSTEM_PREFIX", "DYNAMIC_CONTEXT_DELIMITER", "IMPLICIT_PREFIX_CACHE_MIN_TOKENS", "GeminiSpendCircuitBreaker", "GEMINI_SPEND_BREAKER", "should_route_tier0_local_ollama", "is_local_ollama_available", "try_execute_tier0_local_background", "classify_directive_cost_tier", "select_tiered_models_for_directive", "build_prefix_locked_system_instruction", "estimate_implicit_cache_eligibility", "stabilize_tool_declarations_for_cache", "extract_thought_and_call_parts", "preserve_thought_signatures_in_history", "apply_strict_json_schema_if_required", "classify_gemini_failure_detailed", "execute_with_deterministic_retry", "resolve_production_api_version", "set_background_learning_paused", "is_background_learning_paused")),
+    ("Bud_Genius_Engine.gemini_cost_router", ("TIER_0_LOCAL_FREE", "TIER_1_ROUTINE", "TIER_2_AGENTIC", "TIER_3_FRONTIER", "TIER_1_ROUTINE_MODEL", "TIER_2_AGENTIC_MODELS", "TIER_3_FRONTIER_MODEL", "GEMINI_4_CACHE_WRITE_FEE_MULTIPLIER", "GEMINI_4_CACHE_WRITE_FEE_EFFECTIVE_DATE", "MODEL_PRICING_PER_1M_USD", "STATIC_CONSTITUTIONAL_SYSTEM_PREFIX", "DYNAMIC_CONTEXT_DELIMITER", "IMPLICIT_PREFIX_CACHE_MIN_TOKENS", "GeminiSpendCircuitBreaker", "GEMINI_SPEND_BREAKER", "should_route_tier0_local_ollama", "is_local_ollama_available", "try_execute_tier0_local_background", "classify_directive_cost_tier", "select_tiered_models_for_directive", "build_prefix_locked_system_instruction", "estimate_implicit_cache_eligibility", "stabilize_tool_declarations_for_cache", "extract_thought_and_call_parts", "preserve_thought_signatures_in_history", "apply_strict_json_schema_if_required", "is_after_january_12_cache_fee_cutoff", "detect_one_off_file_ingestion", "evaluate_one_off_ingestion_cache_policy", "apply_one_off_cache_bypass_to_config", "classify_gemini_failure_detailed", "execute_with_deterministic_retry", "resolve_production_api_version", "set_background_learning_paused", "is_background_learning_paused")),
     ("Bud_Genius_Engine.adk_orchestrator", ("DEFAULT_ADK_MODE", "VALID_ADK_MODES", "detect_high_confidence_callback_threats", "execute_via_native_adk_runner", "get_active_adk_runtime_info", "probe_upstream_google_adk", "resolve_adk_mode", "truncate_tool_result_preserving_markers")),
     ("Bud_Genius_Engine.a2a_protocol", ("is_local_or_lan_a2a_host",)),
     ("Bud_Genius_Engine.bud_genius_mobile_bridge", ("StandaloneDriveMobileClient", "_get_lan_ip", "build_mobile_agent_card", "ensure_self_signed_mobile_tls_cert", "get_mobile_bridge_status", "start_mobile_bridge", "stop_mobile_bridge")),

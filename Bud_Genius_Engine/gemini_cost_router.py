@@ -37,6 +37,7 @@ Implements Ticket T-06 (`specs/gear_100_of_100_perfection_spec.md`):
 from __future__ import annotations
 
 import asyncio
+import datetime
 import os
 import random
 import re
@@ -44,6 +45,7 @@ import socket
 import threading
 import time
 import urllib.request
+import uuid
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 try:
@@ -90,54 +92,64 @@ TIER_2_AGENTIC = "tier_2_agentic"
 TIER_3_FRONTIER = "tier_3_frontier"
 
 TIER_1_ROUTINE_MODEL = "gemini-3.5-flash-lite"
-TIER_2_AGENTIC_MODELS: Tuple[str, ...] = ("gemini-4-hydrogen", "gemini-4-neon")
+TIER_2_AGENTIC_MODELS: Tuple[str, ...] = ("gemini-helium", "gemini-4-hydrogen", "gemini-4-neon")
 TIER_3_FRONTIER_MODEL = "gemini-4-carbon"
+
+GEMINI_4_CACHE_WRITE_FEE_MULTIPLIER: float = 1.25
+GEMINI_4_CACHE_WRITE_FEE_EFFECTIVE_DATE: str = "2027-01-12"
 
 DEPRECATED_REDIRECT_MODELS = frozenset({"gemini-4-argon", "argon", "models/gemini-4-argon"})
 
-# Pricing in USD per 1,000,000 tokens (input, output/thinking, cached input)
+# Pricing in USD per 1,000,000 tokens (input, output/thinking, cached input, cache-write fee multiplier)
 MODEL_PRICING_PER_1M_USD: Dict[str, Dict[str, Any]] = {
     "gemini-3.5-flash-lite": {
         "tier": TIER_1_ROUTINE,
         "input_usd": 0.30,
         "output_usd": 2.50,
         "cached_input_usd": 0.03,
+        "cache_write_multiplier": 1.0,
     },
-    "gemini-3.8-flash": {
-        "tier": TIER_1_ROUTINE,
-        "input_usd": 0.50,
-        "output_usd": 3.00,
-        "cached_input_usd": 0.05,
+    "gemini-helium": {
+        "tier": TIER_2_AGENTIC,
+        "input_usd": 0.75,
+        "output_usd": 4.50,
+        "cached_input_usd": 0.075,
+        "cache_write_multiplier": GEMINI_4_CACHE_WRITE_FEE_MULTIPLIER,
     },
     "gemini-4-hydrogen": {
         "tier": TIER_2_AGENTIC,
         "input_usd": 1.50,
         "output_usd": 7.50,
         "cached_input_usd": 0.15,
+        "cache_write_multiplier": GEMINI_4_CACHE_WRITE_FEE_MULTIPLIER,
     },
     "gemini-4-neon": {
         "tier": TIER_2_AGENTIC,
         "input_usd": 3.00,
         "output_usd": 15.00,
         "cached_input_usd": 0.30,
+        "cache_write_multiplier": GEMINI_4_CACHE_WRITE_FEE_MULTIPLIER,
     },
     "gemini-4-carbon": {
         "tier": TIER_3_FRONTIER,
         "input_usd": 4.00,
         "output_usd": 20.00,
         "cached_input_usd": 0.20,  # 95% prefix cache discount
+        "cache_write_multiplier": GEMINI_4_CACHE_WRITE_FEE_MULTIPLIER,
     },
     "gemma-4-26b-a4b-it": {
         "tier": TIER_1_ROUTINE,
         "input_usd": 0.10,
         "output_usd": 0.40,
         "cached_input_usd": 0.01,
+        "cache_write_multiplier": 1.0,
     },
     "gemma-4-31b-it": {
         "tier": TIER_1_ROUTINE,
         "input_usd": 0.12,
         "output_usd": 0.45,
         "cached_input_usd": 0.01,
+        "cache_write_multiplier": 1.0,
     },
 }
 
@@ -270,9 +282,10 @@ def classify_directive_cost_tier(
     model_explicitly_selected: bool = False,
     escalate_frontier: bool = False,
     is_background: bool = False,
+    depth: int = 0,
 ) -> str:
-    """Assigns a directive to Tier 1 (`gemini-3.5-flash-lite`), Tier 2 (`gemini-4-hydrogen`/`neon`),
-    or strictly gated Tier 3 (`gemini-4-carbon`)."""
+    """Assigns a directive to Tier 1 (`gemini-3.5-flash-lite`, depth-0 default),
+    Tier 2 (`gemini-helium`/`gemini-4-hydrogen`/`neon`), or strictly gated Tier 3 (`gemini-4-carbon`)."""
     raw_req = (requested_model or "").strip().lower()
     if raw_req.startswith("models/"):
         raw_req = raw_req[len("models/"):].strip()
@@ -280,6 +293,8 @@ def classify_directive_cost_tier(
     # Never allow deprecated `gemini-4-argon` to auto-escalate to Tier 3 (`gemini-4-carbon`)
     if raw_req in DEPRECATED_REDIRECT_MODELS:
         raw_req = "gemini-4-hydrogen"
+    else:
+        raw_req = normalize_model_name(raw_req, fallback="") if raw_req else ""
 
     if is_background and not escalate_frontier:
         return TIER_1_ROUTINE
@@ -293,15 +308,17 @@ def classify_directive_cost_tier(
     if model_explicitly_selected and raw_req == TIER_1_ROUTINE_MODEL:
         return TIER_1_ROUTINE
 
-    if (
-        not model_explicitly_selected
-        and len(clean_obj) <= 140
-        and bool(_ROUTINE_LIGHT_RE.search(clean_obj))
-        and not bool(_AGENTIC_COMPLEX_RE.search(clean_obj))
-    ):
-        return TIER_1_ROUTINE
+    if model_explicitly_selected and raw_req in TIER_2_AGENTIC_MODELS:
+        return TIER_2_AGENTIC
 
-    return TIER_2_AGENTIC
+    if int(depth or 0) > 0 or (
+        bool(_AGENTIC_COMPLEX_RE.search(clean_obj))
+        and not (len(clean_obj) <= 140 and bool(_ROUTINE_LIGHT_RE.search(clean_obj)))
+    ):
+        return TIER_2_AGENTIC
+
+    # Depth-0 default remains `gemini-3.5-flash-lite` ($0.30 / $2.50, no cache-write penalty)
+    return TIER_1_ROUTINE
 
 
 def select_tiered_models_for_directive(
@@ -311,10 +328,11 @@ def select_tiered_models_for_directive(
     model_explicitly_selected: bool = False,
     escalate_frontier: bool = False,
     is_background: bool = False,
+    depth: int = 0,
     spend_breaker: Optional["GeminiSpendCircuitBreaker"] = None,
 ) -> Tuple[str, List[str], Dict[str, Any]]:
     """Returns `(effective_tier, ordered_candidate_models, governance_meta)` with `gemini-4-argon` stripped,
-    `gemini-4-carbon` gated behind Tier 3, and spend circuit-breaker downgrades applied."""
+    `gemini-3.8-flash` swapped to `gemini-helium`, `gemini-4-carbon` gated behind Tier 3, and spend downgrades applied."""
     breaker = spend_breaker or GEMINI_SPEND_BREAKER
     clean_primary = sanitize_pinned_model_id(primary_model, fallback=DEFAULT_FAST_MODEL)
     raw_lower = (primary_model or "").strip().lower()
@@ -322,10 +340,11 @@ def select_tiered_models_for_directive(
 
     tier = classify_directive_cost_tier(
         objective,
-        requested_model="" if was_argon else clean_primary,
-        model_explicitly_selected=(model_explicitly_selected and not was_argon),
+        requested_model="gemini-4-hydrogen" if was_argon else clean_primary,
+        model_explicitly_selected=(model_explicitly_selected or was_argon),
         escalate_frontier=escalate_frontier,
         is_background=is_background,
+        depth=depth,
     )
 
     pre_check = breaker.check_pre_call_allowance(
@@ -343,12 +362,12 @@ def select_tiered_models_for_directive(
         tier = TIER_2_AGENTIC
 
     if tier == TIER_1_ROUTINE:
-        ordered_pool = [TIER_1_ROUTINE_MODEL, "gemini-3.8-flash", "gemini-4-hydrogen"]
+        ordered_pool = [TIER_1_ROUTINE_MODEL, "gemini-helium", "gemini-4-hydrogen"]
     elif tier == TIER_3_FRONTIER:
-        ordered_pool = [TIER_3_FRONTIER_MODEL, "gemini-4-neon", "gemini-4-hydrogen", TIER_1_ROUTINE_MODEL]
+        ordered_pool = [TIER_3_FRONTIER_MODEL, "gemini-4-neon", "gemini-helium", "gemini-4-hydrogen", TIER_1_ROUTINE_MODEL]
     else:
-        lead = clean_primary if clean_primary in ("gemini-4-hydrogen", "gemini-4-neon", "gemini-3.8-flash") else "gemini-4-hydrogen"
-        ordered_pool = [lead, "gemini-4-hydrogen", "gemini-4-neon", "gemini-3.8-flash", TIER_1_ROUTINE_MODEL]
+        lead = clean_primary if clean_primary in ("gemini-helium", "gemini-4-hydrogen", "gemini-4-neon") else "gemini-4-hydrogen"
+        ordered_pool = [lead, "gemini-helium", "gemini-4-hydrogen", "gemini-4-neon", TIER_1_ROUTINE_MODEL]
 
     deduped: List[str] = []
     for cand in ordered_pool:
@@ -479,11 +498,11 @@ def create_governed_genai_client(
 
 
 def validate_gemini4_thinking_config(model_id: str, thinking_cfg: Any) -> Any:
-    """Guarantees `ThinkingLevel.MINIMAL` or `thinking_budget` is NEVER sent to any Gemini 4 model."""
+    """Guarantees `ThinkingLevel.MINIMAL` or `thinking_budget` is NEVER sent to any Gemini 4 / Helium model."""
     if thinking_cfg is None:
         return thinking_cfg
     norm = sanitize_pinned_model_id(model_id, fallback="").lower()
-    if not norm.startswith("gemini-4"):
+    if not (norm.startswith("gemini-4") or norm == "gemini-helium"):
         return thinking_cfg
     if isinstance(thinking_cfg, str):
         return "LOW" if "MINIMAL" in thinking_cfg.strip().upper() else thinking_cfg
@@ -626,6 +645,166 @@ def apply_strict_json_schema_if_required(
     if response_schema is not None:
         out["response_mime_type"] = "application/json"
         out["response_schema"] = response_schema
+    return out
+
+
+_ONE_OFF_FILE_EXT_RE = re.compile(
+    r"(?:@|\b[\w./\\:-]+\.)(?:csv|tsv|pdf|xlsx|xls|jsonl|parquet|ofx|qfx|docx|pptx|log)\b",
+    re.IGNORECASE,
+)
+_ONE_OFF_INGEST_HEADER_RE = re.compile(
+    r"\[(?:PDF Document|Document|Presentation|File):\s*[^\]]+\]",
+    re.IGNORECASE,
+)
+_ONE_OFF_INGEST_TASK_RE = re.compile(
+    r"\b(?:subscriptions\.csv|single[\-\s]?pass|one[\-\s]?off|classify|classification|categorize|"
+    r"pdf\s+audit|audit\s+pdf|invoice\s+audit|bank\s+statement|statement\s+audit|parse\s+csv|ingest)\b",
+    re.IGNORECASE,
+)
+_MULTI_TURN_REUSE_RE = re.compile(
+    r"\b(?:multi[\-\s]?turn\s+cache|keep\s+cached|cache\s+for\s+future\s+turns|reuse\s+across\s+turns)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_gemini4_cache_fee_model(model_id: str) -> bool:
+    norm = sanitize_pinned_model_id(model_id, fallback="").lower()
+    return norm.startswith("gemini-4") or norm == "gemini-helium"
+
+
+def is_after_january_12_cache_fee_cutoff(as_of_date: Optional[str] = None) -> bool:
+    """Returns True when `as_of_date` (or UTC today) is on/after the January 12 Gemini 4 cache-write fee cutoff."""
+    cutoff_raw = (os.environ.get("BUD_GEMINI4_CACHE_FEE_EFFECTIVE_DATE") or GEMINI_4_CACHE_WRITE_FEE_EFFECTIVE_DATE).strip()
+    try:
+        cutoff_dt = datetime.date.fromisoformat(cutoff_raw[:10])
+    except ValueError:
+        cutoff_dt = datetime.date(2027, 1, 12)
+    if as_of_date:
+        try:
+            probe_dt = datetime.date.fromisoformat(str(as_of_date).strip()[:10])
+        except ValueError:
+            probe_dt = datetime.datetime.now(datetime.timezone.utc).date()
+    else:
+        probe_dt = datetime.datetime.now(datetime.timezone.utc).date()
+    return probe_dt >= cutoff_dt
+
+
+def detect_one_off_file_ingestion(
+    prompt: str,
+    *,
+    filepath: str = "",
+    attachments: Optional[Sequence[str]] = None,
+    logic_anchor: Optional[Dict[str, Any]] = None,
+) -> bool:
+    """Detects one-off single-pass file ingestions (e.g., `subscriptions.csv` classification or PDF audits)."""
+    anc = logic_anchor if isinstance(logic_anchor, dict) else {}
+    if anc.get("enable_file_caching") is True or anc.get("multi_turn_cache") is True:
+        return False
+    if any(bool(anc.get(k)) for k in ("one_off_ingestion", "disable_caching", "single_pass_audit")):
+        return True
+    txt = str(prompt or "")
+    if _MULTI_TURN_REUSE_RE.search(txt):
+        return False
+    has_att = bool(filepath and str(filepath).strip()) or bool(attachments and any(str(a).strip() for a in attachments))
+    if has_att:
+        return True
+    if _ONE_OFF_FILE_EXT_RE.search(txt) or _ONE_OFF_INGEST_HEADER_RE.search(txt):
+        return True
+    if "subscriptions.csv" in txt.lower() or ("single-pass" in txt.lower() and _ONE_OFF_INGEST_TASK_RE.search(txt)):
+        return True
+    return False
+
+
+def evaluate_one_off_ingestion_cache_policy(
+    prompt: str,
+    *,
+    model_id: str,
+    is_paid_key: bool = False,
+    system_instruction: str = "",
+    tools_count: int = 0,
+    estimated_tokens: Optional[int] = None,
+    filepath: str = "",
+    attachments: Optional[Sequence[str]] = None,
+    logic_anchor: Optional[Dict[str, Any]] = None,
+    as_of_date: Optional[str] = None,
+    strict_date_gate: bool = False,
+) -> Dict[str, Any]:
+    """Disables context caching on one-off file ingestions (> 4,096 tokens) routed to Gemini 4 / Helium paid keys,
+    preventing the 1.25× cache-write fee on single-pass CSV/PDF workloads while keeping depth-0 `gemini-3.5-flash-lite`
+    and multi-turn prefix caching untouched."""
+    norm_model = sanitize_pinned_model_id(model_id, fallback=DEFAULT_FAST_MODEL)
+    is_g4_paid_target = bool(is_paid_key) and _is_gemini4_cache_fee_model(norm_model)
+    one_off = detect_one_off_file_ingestion(
+        prompt,
+        filepath=filepath,
+        attachments=attachments,
+        logic_anchor=logic_anchor,
+    )
+    if estimated_tokens is not None:
+        est_tok = max(0, int(estimated_tokens))
+    else:
+        est_tok = ((len(str(system_instruction or "")) + len(str(prompt or ""))) // 4) + (max(0, int(tools_count)) * 185)
+
+    over_threshold = est_tok > IMPLICIT_PREFIX_CACHE_MIN_TOKENS
+    after_jan_12 = is_after_january_12_cache_fee_cutoff(as_of_date)
+    date_qualifies = after_jan_12 if strict_date_gate else True
+    disable = bool(is_g4_paid_target and one_off and over_threshold and date_qualifies)
+
+    return {
+        "disable_caching": disable,
+        "model_id": norm_model,
+        "is_gemini_4_family": _is_gemini4_cache_fee_model(norm_model),
+        "is_paid_key": bool(is_paid_key),
+        "is_one_off_file_ingestion": one_off,
+        "estimated_tokens": est_tok,
+        "min_cache_tokens": IMPLICIT_PREFIX_CACHE_MIN_TOKENS,
+        "over_4096_tokens": over_threshold,
+        "after_january_12": after_jan_12,
+        "write_fee_multiplier_avoided": GEMINI_4_CACHE_WRITE_FEE_MULTIPLIER if disable else 1.0,
+        "nonce": uuid.uuid4().hex[:12] if disable else "",
+        "reason": (
+            "Disabled caching for one-off >4,096-token file ingestion on Gemini 4 paid route (avoids 1.25x cache-write fee)."
+            if disable
+            else "Standard caching policy active."
+        ),
+    }
+
+
+def apply_one_off_cache_bypass_to_config(
+    config_kwargs: Dict[str, Any],
+    policy: Optional[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """Strips `cached_content`, injects `Cache-Control: no-store` HTTP headers, and prepends a byte-0 ephemeral
+    nonce to `system_instruction` so Google's >=4,096-token implicit prefix cacher never writes a one-off cache."""
+    out = dict(config_kwargs or {})
+    if not isinstance(policy, dict) or not policy.get("disable_caching"):
+        return out
+    out.pop("cached_content", None)
+    nonce = str(policy.get("nonce") or uuid.uuid4().hex[:12])
+    sys_inst = str(out.get("system_instruction") or "").strip()
+    prefix_tag = f"[ONE-OFF-UNCACHED-INGESTION id={nonce}]"
+    out["system_instruction"] = f"{prefix_tag}\n{sys_inst}" if sys_inst else prefix_tag
+
+    no_store_headers = {
+        "Cache-Control": "no-cache, no-store",
+        "X-BudGenius-Cache-Policy": "bypass-one-off-gemini4-paid",
+    }
+    existing_http = out.get("http_options")
+    if GENAI_AVAILABLE and types is not None and hasattr(types, "HttpOptions"):
+        try:
+            merged_hdrs: Dict[str, str] = {}
+            if existing_http is not None:
+                prev_h = getattr(existing_http, "headers", None) or (
+                    existing_http.get("headers") if isinstance(existing_http, dict) else None
+                )
+                if isinstance(prev_h, dict):
+                    merged_hdrs.update(prev_h)
+            merged_hdrs.update(no_store_headers)
+            out["http_options"] = types.HttpOptions(headers=merged_hdrs)
+            return out
+        except Exception:
+            pass
+    out["http_options"] = {"headers": no_store_headers}
     return out
 
 
@@ -1055,17 +1234,26 @@ class GeminiSpendCircuitBreaker:
         output_tokens: int,
         cached_input_tokens: int = 0,
         *,
+        cache_write_tokens: int = 0,
+        as_of_date: Optional[str] = None,
         is_flex_or_batch: bool = False,
     ) -> float:
         norm = sanitize_pinned_model_id(model_id, fallback=DEFAULT_FAST_MODEL)
         rates = MODEL_PRICING_PER_1M_USD.get(norm) or MODEL_PRICING_PER_1M_USD["gemini-4-hydrogen"]
         in_tok = max(0, int(input_tokens))
         cached_tok = max(0, min(in_tok, int(cached_input_tokens)))
-        uncached_in = max(0, in_tok - cached_tok)
+        rem_in = max(0, in_tok - cached_tok)
+        write_tok = max(0, min(rem_in, int(cache_write_tokens)))
+        uncached_in = max(0, rem_in - write_tok)
         out_tok = max(0, int(output_tokens))
+
+        write_mult = float(rates.get("cache_write_multiplier", 1.0))
+        if write_tok > 0 and as_of_date is not None and not is_after_january_12_cache_fee_cutoff(as_of_date):
+            write_mult = 1.0
 
         cost = (
             (uncached_in / 1_000_000.0) * float(rates["input_usd"])
+            + (write_tok / 1_000_000.0) * float(rates["input_usd"]) * write_mult
             + (cached_tok / 1_000_000.0) * float(rates["cached_input_usd"])
             + (out_tok / 1_000_000.0) * float(rates["output_usd"])
         )

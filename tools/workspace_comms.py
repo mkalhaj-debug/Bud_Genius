@@ -744,13 +744,33 @@ def manage_gemini_context_and_memory(
             return f"🛑 **HARD-RAIL SEC-02 SECRET VAULT BLOCK**: {pe}"
         if not os.path.isfile(clean_cp):
             return f"Cache target file not found: {clean_cp}"
-        raw_txt = open(clean_cp, "r", encoding="utf-8", errors="ignore").read()
+        with open(clean_cp, "r", encoding="utf-8", errors="ignore") as _cf:
+            raw_txt = _cf.read()
+        from Bud_Genius_Engine.free_quota_governor import FREE_QUOTA_GOVERNOR
+        from Bud_Genius_Engine.gemini_cost_router import evaluate_one_off_ingestion_cache_policy
+
+        creds = FREE_QUOTA_GOVERNOR.resolve_credentials()
         api_key = resolve_gemini_api_key()
+        is_paid = bool(api_key and not creds.get("free_api_key"))
+        cache_pol = evaluate_one_off_ingestion_cache_policy(
+            content or os.path.basename(clean_cp),
+            model_id="gemini-helium",
+            is_paid_key=is_paid,
+            estimated_tokens=max(1, len(raw_txt) // 4),
+            filepath=clean_cp,
+            logic_anchor={"multi_turn_cache": str(content or "").strip().lower() == "multi_turn"},
+        )
+        if cache_pol.get("disable_caching"):
+            return (
+                f"🛡️ **One-Off File Ingestion Cache Bypassed (`{os.path.basename(clean_cp)}`)**: "
+                f"Indexed `{len(raw_txt):,}` chars (`~{cache_pol['estimated_tokens']:,}` tokens > `4,096`) locally without "
+                f"creating a cloud Gemini 4 `CachedContent` handle to avoid the `1.25×` cache-write fee."
+            )
         if GENAI_AVAILABLE and api_key and hasattr(types, "CreateCachedContentConfig"):
             try:
                 client = _create_genai_client(api_key)
                 c_res = client.caches.create(
-                    model="gemini-3.8-flash",
+                    model="gemini-helium",
                     config=types.CreateCachedContentConfig(
                         contents=[raw_txt],
                         display_name=f"budgenius_{os.path.basename(clean_cp)}",

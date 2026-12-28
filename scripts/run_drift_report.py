@@ -47,7 +47,7 @@ LINE_CEILINGS: Dict[str, int] = {
     "Bud_Genius_Engine.py": 130,
 }
 
-_STALE_MODEL_RE = re.compile(r"\bgemini-4-" + r"argon\b", re.IGNORECASE)
+_STALE_MODEL_RE = re.compile(r"\bgemini-4-" + r"argon\b|\bgemini-3\.8-" + r"flash\b(?![-\w])", re.IGNORECASE)
 _HISTORICAL_DEPRECATION_CONTEXT_TOKENS = (
     "deprecat",
     "retir",
